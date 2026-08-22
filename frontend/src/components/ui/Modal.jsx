@@ -1,10 +1,22 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
 const Modal = ({ isOpen, onClose, title, children, maxWidth = 'md' }) => {
   const { isDarkMode } = useTheme();
+
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
 
   const maxWidthClasses = {
     sm: 'max-w-sm',
@@ -14,7 +26,7 @@ const Modal = ({ isOpen, onClose, title, children, maxWidth = 'md' }) => {
     '2xl': 'max-w-2xl',
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
@@ -23,17 +35,17 @@ const Modal = ({ isOpen, onClose, title, children, maxWidth = 'md' }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/60 backdrop-blur-md"
+            className="fixed inset-0 bg-black/60 backdrop-blur-md"
           />
           {/* Ambient orange aura behind modal */}
-          <div className="absolute w-72 h-72 bg-[#000000]/20 rounded-full blur-[100px] pointer-events-none" />
+          <div className="fixed inset-0 m-auto w-72 h-72 bg-[#000000]/20 rounded-full blur-[100px] pointer-events-none" />
 
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 16 }}
             transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-            className={`relative rounded-[32px] shadow-2xl w-full ${maxWidthClasses[maxWidth] || maxWidthClasses.md} overflow-hidden border backdrop-blur-xl transition-all ${
+            className={`relative z-10 rounded-[32px] shadow-2xl w-full ${maxWidthClasses[maxWidth] || maxWidthClasses.md} overflow-hidden border backdrop-blur-xl transition-all ${
               isDarkMode ? 'bg-slate-900/90 border-white/10 shadow-[#000000]/5' : 'bg-white/95 border-slate-200/80 shadow-2xl'
             }`}
           >
@@ -51,7 +63,8 @@ const Modal = ({ isOpen, onClose, title, children, maxWidth = 'md' }) => {
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 

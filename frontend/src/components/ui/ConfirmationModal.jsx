@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertCircle, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../../context/ThemeContext';
@@ -15,6 +16,17 @@ const ConfirmationModal = ({
   icon = null
 }) => {
   const { isDarkMode } = useTheme();
+
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
 
   const typeStyles = {
     danger: {
@@ -36,10 +48,10 @@ const ConfirmationModal = ({
 
   const style = typeStyles[type] || typeStyles.info;
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 min-h-screen overflow-y-auto">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -47,14 +59,14 @@ const ConfirmationModal = ({
             onClick={onClose}
             className="fixed inset-0 bg-black/60 backdrop-blur-md"
           />
-          <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-[#000000]/20 rounded-full blur-[100px] pointer-events-none" />
+          <div className="fixed inset-0 m-auto w-72 h-72 bg-[#000000]/20 rounded-full blur-[100px] pointer-events-none" />
 
           <motion.div
             initial={{ opacity: 0, scale: 0.92, y: 0 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.92, y: 0 }}
             transition={{ type: "spring", damping: 25, stiffness: 350 }}
-            className={`relative z-10 rounded-[32px] shadow-2xl w-full max-w-sm overflow-hidden border backdrop-blur-xl transition-all my-auto ${
+            className={`relative z-10 rounded-[32px] shadow-2xl w-full max-w-sm overflow-hidden border backdrop-blur-xl transition-all ${
               isDarkMode ? 'bg-slate-900/90 border-white/10 shadow-[#000000]/5' : 'bg-white/95 border-slate-200/80 shadow-2xl'
             }`}
           >
@@ -103,7 +115,8 @@ const ConfirmationModal = ({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 

@@ -68,7 +68,7 @@ const MainLayout = ({ children }) => {
     <div className={`min-h-screen flex flex-col overflow-x-hidden font-sans selection:bg-[#000000]/12 selection:text-[#000000] transition-colors duration-300 ${isDarkMode ? 'text-slate-100' : 'text-slate-900'} bg-transparent`}>
       
       {/* Floating Header */}
-      <header className={`fixed z-50 transition-all duration-500 ease-in-out left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[1500px] border shadow-2xl ${
+      <header className={`fixed z-50 transition-all duration-500 ease-in-out inset-x-0 mx-auto w-[calc(100%-2rem)] max-w-[1500px] border shadow-2xl ${
         isScrolled 
           ? `top-2 rounded-2xl backdrop-blur-2xl ${
               isDarkMode 

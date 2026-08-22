@@ -55,7 +55,6 @@ body {
   background-attachment: fixed;
   background-size: 160% 160%;
   animation: meshGradient 26s ease-in-out infinite;
-  filter: saturate(1.08);
 }
 
 .dark body {
