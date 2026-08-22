@@ -68,8 +68,8 @@ CREATE TABLE IF NOT EXISTS transfers (
     code TEXT UNIQUE NOT NULL,
     from_warehouse_id TEXT NOT NULL,
     to_warehouse_id TEXT NOT NULL,
-    product_id TEXT NOT NULL,
-    quantity INTEGER NOT NULL,
+    product_id TEXT,
+    quantity INTEGER,
     status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'in_progress', 'completed', 'cancelled')),
     user_id INTEGER NOT NULL,
     notes TEXT,
@@ -79,6 +79,15 @@ CREATE TABLE IF NOT EXISTS transfers (
     FOREIGN KEY (to_warehouse_id) REFERENCES warehouses(custom_id),
     FOREIGN KEY (product_id) REFERENCES products(custom_id),
     FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS transfer_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    transfer_id INTEGER NOT NULL,
+    product_id TEXT NOT NULL,
+    quantity INTEGER NOT NULL,
+    FOREIGN KEY (transfer_id) REFERENCES transfers(id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(custom_id)
 );
 
 CREATE TABLE IF NOT EXISTS sales_orders (

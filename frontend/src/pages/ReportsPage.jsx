@@ -15,9 +15,11 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 
 const ReportsPage = () => {
   const { isDarkMode } = useTheme();
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('audits'); // 'audits', 'inventory'
   const [audits, setAudits] = useState([]);
   const [inventoryReport, setInventoryReport] = useState([]);
@@ -43,7 +45,7 @@ const ReportsPage = () => {
     code: '',
     date: new Date().toISOString().split('T')[0],
     warehouse_id: '',
-    checker: '',
+    checker: user?.username || '',
     notes: '',
     items: []
   });
@@ -173,7 +175,7 @@ const ReportsPage = () => {
       code: generateAuditCode(),
       date: new Date().toISOString().split('T')[0],
       warehouse_id: '',
-      checker: '',
+      checker: user?.username || '',
       notes: '',
       items: []
     });
@@ -457,8 +459,13 @@ const ReportsPage = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase ml-1">Người kiểm kê *</label>
-                    <input type="text" required placeholder="Nhập tên người kiểm" className="w-full px-4 py-2.5 bg-white/85 dark:bg-slate-800/80 backdrop-blur-2xl shadow-2xl border dark:border-white/10 border-white/60 border border-gray-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-[#000000] text-slate-900 dark:text-slate-100 transition-all" value={auditForm.checker} onChange={e => setAuditForm({...auditForm, checker: e.target.value})} />
+                    <label className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase ml-1">Người kiểm kê</label>
+                    <input
+                      type="text"
+                      readOnly
+                      className="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-gray-500 dark:text-slate-400 font-bold cursor-not-allowed"
+                      value={auditForm.checker || user?.username || ''}
+                    />
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase ml-1">Ghi chú</label>

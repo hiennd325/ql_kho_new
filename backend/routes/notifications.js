@@ -36,7 +36,7 @@ router.get('/', async (req, res) => {
                     i.id as id,  -- ID của thông báo (dùng inventory ID)
                     datetime('now') as created_at  -- Thời gian tạo (hiện tại)
                 FROM inventory i
-                JOIN products p ON i.product_id = p.id  -- Kết hợp với bảng products
+                JOIN products p ON i.product_id = p.custom_id  -- Kết hợp với bảng products
                 WHERE i.quantity <= 10  -- Lọc sản phẩm có số lượng <= 10
                 ORDER BY i.quantity ASC  -- Sắp xếp theo số lượng tăng dần
                 LIMIT 10  -- Giới hạn 10 thông báo
