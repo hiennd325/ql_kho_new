@@ -32,7 +32,6 @@ function run(sql, params = []) {
 }
 
 async function main() {
-    // enable FK + disable safe mode for truncate
     await run('PRAGMA foreign_keys = OFF');
 
     for (const t of tables) {

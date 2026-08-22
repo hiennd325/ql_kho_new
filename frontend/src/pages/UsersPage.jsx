@@ -179,7 +179,7 @@ const UsersPage = () => {
         </div>
       </div>
 
-      {/* Modal */}
+      
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
           <div className="bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl shadow-2xl border dark:border-white/10 border-white/60 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border dark:border-slate-800">

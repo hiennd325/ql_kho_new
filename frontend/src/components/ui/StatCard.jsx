@@ -6,7 +6,6 @@ import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
 const StatCard = ({ label, value, icon: Icon, color = 'primary', trend, detail, compact = false, isExpanded = false, onExpand }) => {
   const { isDarkMode } = useTheme();
 
-  // Map legacy color names to new brand tokens
   const colors = {
     blue: isDarkMode ? 'bg-[#000000]/10 text-[#ffffff]' : 'bg-[#000000]/10 text-[#000000]',
     primary: isDarkMode ? 'bg-[#000000]/10 text-[#ffffff]' : 'bg-[#000000]/10 text-[#000000]',
@@ -38,7 +37,6 @@ const StatCard = ({ label, value, icon: Icon, color = 'primary', trend, detail, 
           : `bg-white/40 ${isExpanded ? 'border-[#000000]/30' : 'border-white/50'} shadow-slate-200/30`
         }`}
       >
-        {/* Animated Background Glow */}
         <div className={`absolute -right-4 -top-4 w-32 h-32 blur-3xl transition-opacity duration-500 ${isExpanded ? 'opacity-40' : 'opacity-0'} ${glowColors[color]}`}></div>
 
         <div className="flex items-center gap-3 sm:gap-4 lg:gap-5 relative z-10 min-w-0 flex-1">

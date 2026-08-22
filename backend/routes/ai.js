@@ -5,7 +5,6 @@ const db = require('../db');
 const { authenticate } = require('../middleware/auth');
 const rateLimiter = require('../middleware/rateLimiter');
 
-// Cấu hình giới hạn cho AI: 10 request trong vòng 60 giây (60000 ms) cho mỗi IP
 const aiLimiter = rateLimiter(10, 60 * 1000);
 
 /**
@@ -13,7 +12,6 @@ const aiLimiter = rateLimiter(10, 60 * 1000);
  */
 async function gatherSystemData() {
     try {
-        // 1. Thống kê sản phẩm và giá trị
         const stats = await new Promise((resolve, reject) => {
             db.get(`
                 SELECT
@@ -33,7 +31,6 @@ async function gatherSystemData() {
             });
         });
 
-        // 2. Giao dịch gần đây (7 ngày)
         const recentTransactions = await new Promise((resolve, reject) => {
             db.all(`
                 SELECT type, SUM(quantity) as total_qty, COUNT(*) as tx_count
@@ -46,7 +43,6 @@ async function gatherSystemData() {
             });
         });
 
-        // 3. Phiếu điều chuyển đang chờ
         const transfers = await new Promise((resolve, reject) => {
             db.get(`
                 SELECT

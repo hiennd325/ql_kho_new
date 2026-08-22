@@ -10,7 +10,7 @@ const WelcomePage = () => {
   return (
     <div className={`min-h-screen relative overflow-hidden font-sans transition-colors duration-300 ${isDarkMode ? 'text-white' : 'text-slate-900'} bg-transparent`}>
       
-      {/* Background radial gradient glow (similar to horizon_dynamic_vibrant_glassmorphism_1 style) */}
+      
       <div 
         className="absolute inset-0 -z-10 opacity-70 transition-all duration-700"
         style={{
@@ -20,11 +20,11 @@ const WelcomePage = () => {
         }}
       />
 
-      {/* Floating abstract decorative objects */}
+      
       <div className={`absolute top-[10%] left-[-5%] w-[35%] h-[35%] rounded-full blur-[140px] animate-pulse pointer-events-none ${isDarkMode ? 'bg-[#000000]/10' : 'bg-[#000000]/5'}`} />
       <div className={`absolute bottom-[5%] right-[-5%] w-[40%] h-[40%] rounded-full blur-[140px] animate-pulse pointer-events-none ${isDarkMode ? 'bg-[#000000]/8' : 'bg-[#000000]/3'}`} style={{ animationDelay: '2s' }} />
 
-      {/* Header / Navbar */}
+      
       <header className="sticky top-4 z-50 px-4 sm:px-6">
         <div className={`max-w-7xl mx-auto px-6 h-20 flex items-center justify-between border backdrop-blur-md rounded-2xl transition-all duration-300 ${isDarkMode ? 'border-white/5 bg-black/40' : 'border-slate-200/60 bg-white/80'}`}>
           <div className="flex items-center gap-3">
@@ -51,10 +51,10 @@ const WelcomePage = () => {
         </div>
       </header>
 
-      {/* Hero Section */}
+      
       <main className="max-w-7xl mx-auto px-6 pt-20 pb-24 flex flex-col items-center justify-center text-center relative">
         
-        {/* Heading */}
+        
         <motion.h1 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -64,7 +64,7 @@ const WelcomePage = () => {
           Vận hành kho hàng <span className="bg-gradient-to-r from-[#000000] to-[#6b7280] bg-clip-text text-transparent">thông minh & tối ưu</span>
         </motion.h1>
 
-        {/* CTAs */}
+        
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -89,7 +89,7 @@ const WelcomePage = () => {
           </button>
         </motion.div>
 
-        {/* Feature Grid */}
+        
         <motion.div 
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -135,7 +135,7 @@ const WelcomePage = () => {
 
       </main>
 
-      {/* Footer */}
+      
       <footer className={`border-t py-12 text-center text-xs font-bold uppercase tracking-widest opacity-60 transition-colors ${isDarkMode ? 'border-white/5 bg-black/40' : 'border-slate-200/60 bg-white/40'}`}>
         <p>© 2026 QL Kho Pro. Tất cả các quyền được bảo lưu.</p>
       </footer>

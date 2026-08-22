@@ -21,7 +21,6 @@ function cleanupOldBackups(maxBackups = 1) {
         return !isNaN(timestamp) && timestamp.length >= 10;
     });
 
-    // Sắp xếp giảm dần (mới nhất trước)
     backupFiles.sort((a, b) =>
         parseInt(b.split('.')[3]) - parseInt(a.split('.')[3])
     );
@@ -41,7 +40,6 @@ function cleanupOldBackups(maxBackups = 1) {
 
 module.exports = cleanupOldBackups;
 
-// Nếu chạy trực tiếp thì thực hiện dọn dẹp
 if (require.main === module) {
     const maxBackups = process.argv[2] ? parseInt(process.argv[2]) : 1;
     cleanupOldBackups(maxBackups);

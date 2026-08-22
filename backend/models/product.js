@@ -1,13 +1,8 @@
-// Module quản lý sản phẩm - models/product.js
-// Module này cung cấp các chức năng CRUD (tạo, đọc, cập nhật, xóa) cho sản phẩm,
-// bao gồm tìm kiếm, lọc, phân trang và quản lý thông tin chi tiết của sản phẩm.
+const sqlite3 = require('sqlite3').verbose();
+const path = require('path');
+const dotenv = require('dotenv');
+dotenv.config();
 
-const sqlite3 = require('sqlite3').verbose(); // Thư viện SQLite3 để quản lý CSDL
-const path = require('path'); // Xử lý đường dẫn file
-const dotenv = require('dotenv'); // Tải biến môi trường
-dotenv.config(); // Khởi tạo biến môi trường
-
-// Kết nối CSDL SQLite
 const db = new sqlite3.Database(path.join(__dirname, '../database.db'), (err) => {
     if (err) {
         console.error('Could not connect to database:', err.message);
@@ -25,10 +20,8 @@ const db = new sqlite3.Database(path.join(__dirname, '../database.db'), (err) =>
 // Trả về: Đối tượng chứa ID của sản phẩm vừa tạo
 const createProduct = async (name, description, price, category, brand, customId) => {
     try {
-        // Xử lý customId: loại bỏ khoảng trắng đầu cuối, chuyển thành chuỗi nếu cần
         const trimmedCustomId = customId ? customId.toString().trim() : '';
 
-        // Kiểm tra xem mã sản phẩm đã tồn tại chưa (nếu có customId)
         if (trimmedCustomId) {
             const existingProduct = await new Promise((resolve, reject) => {
                 db.get('SELECT custom_id FROM products WHERE custom_id = ?', [trimmedCustomId], (err, row) => {
@@ -42,12 +35,9 @@ const createProduct = async (name, description, price, category, brand, customId
             }
         }
 
-        // Chuyển name thành null nếu rỗng hoặc chỉ chứa khoảng trắng
         const dbName = (name && name.trim() !== '') ? name : null;
 
-        // Chèn sản phẩm mới vào CSDL
         const result = await new Promise((resolve, reject) => {
-            // Xây dựng query động dựa trên có customId hay không
             const query = trimmedCustomId
                 ? 'INSERT INTO products (custom_id, name, description, price, category, brand) VALUES (?, ?, ?, ?, ?, ?)'
                 : 'INSERT INTO products (name, description, price, category, brand) VALUES (?, ?, ?, ?, ?)';
@@ -59,7 +49,6 @@ const createProduct = async (name, description, price, category, brand, customId
                 if (err) {
                     reject(err);
                 } else {
-                    // Trả về customId nếu có, ngược lại trả về lastID tự động
                     resolve({ id: trimmedCustomId || this.lastID });
                 }
             });
@@ -80,10 +69,8 @@ const createProduct = async (name, description, price, category, brand, customId
 // Trả về: Đối tượng chứa danh sách sản phẩm, tổng số, tổng trang, trang hiện tại
 const getProducts = async (search = '', category = '', brand = '', page = 1, limit = 10) => {
     try {
-        // Tính offset cho phân trang
         const offset = (page - 1) * limit;
 
-        // Xây dựng mệnh đề WHERE động dựa trên các bộ lọc
         let whereClause = '';
         const whereParams = [];
 
@@ -91,7 +78,6 @@ const getProducts = async (search = '', category = '', brand = '', page = 1, lim
             const conditions = [];
 
             if (search) {
-                // Tìm kiếm trong nhiều trường với LIKE
                 conditions.push('(p.name LIKE ? OR p.custom_id LIKE ? OR p.description LIKE ? OR p.brand LIKE ?)');
                 whereParams.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`);
             }
@@ -109,7 +95,6 @@ const getProducts = async (search = '', category = '', brand = '', page = 1, lim
             whereClause = ' WHERE ' + conditions.join(' AND ');
         }
 
-        // Lấy tổng số sản phẩm phù hợp với bộ lọc
         const totalCount = await new Promise((resolve, reject) => {
             let countSql = `SELECT COUNT(DISTINCT p.custom_id) as count FROM products p`;
             if (whereClause) {
@@ -121,19 +106,15 @@ const getProducts = async (search = '', category = '', brand = '', page = 1, lim
             });
         });
 
-        // Tính tổng số trang
         const totalPages = Math.ceil(totalCount / limit);
 
-        // Lấy danh sách sản phẩm với phân trang
         const products = await new Promise((resolve, reject) => {
-            // Query JOIN để lấy thông tin sản phẩm và tổng tồn kho
             let sql = `SELECT p.custom_id as id, p.custom_id, p.name, p.description, p.price, p.category, p.brand, p.created_at, COALESCE(SUM(i.quantity), 0) as quantity
                        FROM products p
                        LEFT JOIN inventory i ON p.custom_id = i.product_id`;
             if (whereClause) {
                 sql += whereClause;
             }
-            // Nhóm theo các trường và sắp xếp theo ngày tạo giảm dần
             sql += ' GROUP BY p.custom_id, p.name, p.description, p.price, p.category, p.brand, p.created_at ORDER BY p.created_at DESC LIMIT ? OFFSET ?';
             const params = [...whereParams, limit, offset];
 
@@ -143,7 +124,6 @@ const getProducts = async (search = '', category = '', brand = '', page = 1, lim
             });
         });
 
-        // Trả về kết quả phân trang
         return {
             products,
             totalCount,
@@ -161,7 +141,6 @@ const getProducts = async (search = '', category = '', brand = '', page = 1, lim
 const getProductById = async (id) => {
     try {
         return await new Promise((resolve, reject) => {
-            // Query lấy thông tin sản phẩm và tổng tồn kho từ tất cả kho
             db.get(`SELECT p.custom_id as id, p.custom_id, p.name, p.description, p.price, p.category, p.brand, p.created_at, COALESCE(SUM(i.quantity), 0) as quantity
                     FROM products p
                     LEFT JOIN inventory i ON p.custom_id = i.product_id
@@ -183,17 +162,14 @@ const updateProduct = async (id, updates) => {
     try {
         const { name, description, price, category, brand, customId } = updates;
         
-        // Xử lý customId để loại bỏ khoảng trắng thừa
         let processedCustomId = customId;
         if (customId !== undefined) {
             processedCustomId = customId === null ? null : customId.toString().trim();
-            // Nếu sau khi trim mà rỗng thì đặt thành null
             if (processedCustomId === '') {
                 processedCustomId = null;
             }
         }
         
-        // Kiểm tra mã sản phẩm đã tồn tại chưa (nếu đang cập nhật mã)
         if (processedCustomId && processedCustomId !== id) {
             const existingProduct = await new Promise((resolve, reject) => {
                 db.get('SELECT custom_id FROM products WHERE custom_id = ?', [processedCustomId], (err, row) => {
@@ -254,13 +230,11 @@ const updateProduct = async (id, updates) => {
 // Trả về: Thông báo xóa thành công
 const deleteProduct = async (id) => {
     try {
-        // First check if product exists
         const product = await getProductById(id);
         if (!product) {
             throw new Error('Product not found');
         }
         
-        // Delete related inventory records first
         await new Promise((resolve, reject) => {
             db.run('DELETE FROM inventory WHERE product_id = ?', [id], (err) => {
                 if (err) reject(err);
@@ -268,7 +242,6 @@ const deleteProduct = async (id) => {
             });
         });
         
-        // Then delete the product
         await new Promise((resolve, reject) => {
             db.run('DELETE FROM products WHERE custom_id = ?', [id], (err) => {
                 if (err) reject(err);
@@ -311,13 +284,12 @@ const getUniqueBrands = async () => {
     }
 };
 
-// Xuất các hàm để sử dụng trong các module khác
 module.exports = {
-    createProduct, // Tạo sản phẩm mới
-    getProducts, // Lấy danh sách sản phẩm với bộ lọc và phân trang
-    getProductById, // Lấy sản phẩm theo ID
-    updateProduct, // Cập nhật sản phẩm
-    deleteProduct, // Xóa sản phẩm
-    getProductsCount, // Đếm tổng số sản phẩm
-    getUniqueBrands // Lấy danh sách thương hiệu duy nhất
+    createProduct,
+    getProducts,
+    getProductById,
+    updateProduct,
+    deleteProduct,
+    getProductsCount,
+    getUniqueBrands
 };

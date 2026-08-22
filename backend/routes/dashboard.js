@@ -1,14 +1,7 @@
-/**
- * File định nghĩa các route cho trang dashboard (bảng điều khiển)
- * Cung cấp các API để lấy dữ liệu thống kê, cảnh báo, và hoạt động gần đây
- * Bao gồm kiểm tra sức khỏe hệ thống và hiển thị thông tin tổng quan
- */
-
-// Import các module cần thiết
-const express = require('express'); // Framework web để xây dựng API
-const router = express.Router(); // Tạo instance router để định nghĩa routes
+const express = require('express');
+const router = express.Router();
 const db = require('../db');
-const path = require('path'); // Module để xử lý đường dẫn file
+const path = require('path');
 
 /**
  * Route lấy dữ liệu biểu đồ cho dashboard (7 ngày gần nhất hoặc theo kỳ)
@@ -16,7 +9,7 @@ const path = require('path'); // Module để xử lý đường dẫn file
 router.get('/chart-data-v2', async (req, res) => {
     try {
         const { period = 'week' } = req.query;
-        let dateFilter = "transaction_date >= date('now', '-7 days')"; // Mặc định 7 ngày
+        let dateFilter = "transaction_date >= date('now', '-7 days')";
 
         if (period === 'today') {
             dateFilter = "transaction_date >= date('now')";
@@ -53,45 +46,34 @@ router.get('/chart-data-v2', async (req, res) => {
  * Trả về object chứa trạng thái và chi tiết các vấn đề phát hiện
  */
 async function checkSystemHealth() {
-    // Khởi tạo object trạng thái sức khỏe với giá trị mặc định là healthy
     const healthStatus = {
-        status: 'healthy', // Trạng thái: 'healthy', 'warning', 'critical'
-        message: 'Hệ thống hoạt động ổn định', // Thông báo trạng thái bằng tiếng Việt
-        details: [] // Mảng chứa chi tiết các kiểm tra
+        status: 'healthy',
+        message: 'Hệ thống hoạt động ổn định',
+        details: []
     };
 
     try {
-        // 1. Kiểm tra kết nối cơ sở dữ liệu
-        // Thực hiện truy vấn đơn giản để kiểm tra xem database có phản hồi không
         await new Promise((resolve, reject) => {
             db.get('SELECT 1', (err, row) => {
                 if (err) {
-                    // Nếu có lỗi kết nối, đặt trạng thái critical và reject promise
                     healthStatus.status = 'critical';
                     healthStatus.message = 'Lỗi kết nối cơ sở dữ liệu';
                     healthStatus.details.push('Database connection failed');
                     reject(err);
                 } else {
-                    // Nếu kết nối thành công, thêm thông tin OK vào details
                     healthStatus.details.push('Database connection: OK');
                     resolve();
                 }
             });
         });
 
-        // 2. Kiểm tra lỗi nghiêm trọng trong file log gần đây
-        // Import module fs để đọc file log
         const fs = require('fs').promises;
         const path = require('path');
-        // Đường dẫn đến file server.log
         const logPath = path.join(__dirname, '../server.log');
 
         try {
-            // Đọc nội dung file log
             const logContent = await fs.readFile(logPath, 'utf8');
-            // Lấy 50 dòng cuối cùng của log
             const recentLogs = logContent.split('\n').slice(-50);
-            // Đếm số lượng dòng chứa từ khóa lỗi
             const errorCount = recentLogs.filter(line =>
                 line.toLowerCase().includes('error') ||
                 line.toLowerCase().includes('critical') ||
@@ -99,21 +81,16 @@ async function checkSystemHealth() {
             ).length;
 
             if (errorCount > 5) {
-                // Nếu có nhiều hơn 5 lỗi, đặt trạng thái warning
                 healthStatus.status = 'warning';
                 healthStatus.message = 'Hệ thống có nhiều lỗi gần đây';
                 healthStatus.details.push(`Found ${errorCount} error entries in recent logs`);
             } else {
-                // Nếu ít lỗi, báo OK
                 healthStatus.details.push('Log analysis: OK');
             }
         } catch (logErr) {
-            // Nếu không thể đọc file log (có thể file không tồn tại), bỏ qua
             healthStatus.details.push('Log file not accessible');
         }
 
-        // 3. Kiểm tra cảnh báo tồn kho thấp
-        // Truy vấn các sản phẩm có tổng số lượng <= 10 và > 0 (sắp hết hàng)
         const lowStockProducts = await new Promise((resolve, reject) => {
             db.all(`
                 SELECT p.name, COALESCE(SUM(i.quantity), 0) as total_quantity
@@ -130,7 +107,6 @@ async function checkSystemHealth() {
         });
 
         if (lowStockProducts.length > 0) {
-            // Nếu có sản phẩm sắp hết hàng, đặt trạng thái warning nếu chưa có lỗi nghiêm trọng hơn
             if (healthStatus.status === 'healthy') {
                 healthStatus.status = 'warning';
                 healthStatus.message = 'Một số sản phẩm sắp hết hàng';
@@ -138,8 +114,6 @@ async function checkSystemHealth() {
             healthStatus.details.push(`${lowStockProducts.length} products with low stock`);
         }
 
-        // 4. Kiểm tra sản phẩm đã hết hàng
-        // Đếm số lượng sản phẩm có tổng số lượng = 0
         const outOfStockProducts = await new Promise((resolve, reject) => {
             db.get(`
                 SELECT COUNT(*) as count
@@ -157,7 +131,6 @@ async function checkSystemHealth() {
         });
 
         if (outOfStockProducts > 0) {
-            // Nếu có sản phẩm hết hàng, đặt trạng thái warning
             if (healthStatus.status === 'healthy') {
                 healthStatus.status = 'warning';
                 healthStatus.message = 'Một số sản phẩm đã hết hàng';
@@ -165,14 +138,10 @@ async function checkSystemHealth() {
             healthStatus.details.push(`${outOfStockProducts} products out of stock`);
         }
 
-        // 5. Kiểm tra thời gian hoạt động của server
-        // Lấy thời gian server đã chạy (tính bằng giây)
         const serverStartTime = process.uptime();
-        // Chuyển đổi sang giờ
         const uptimeHours = Math.floor(serverStartTime / 3600);
         healthStatus.details.push(`Server uptime: ${uptimeHours} hours`);
 
-        // 6. Kiểm tra phiếu điều chuyển đang chờ xử lý cần chú ý
         const pendingTransfers = await new Promise((resolve, reject) => {
             db.get(`
                 SELECT COUNT(*) as count
@@ -193,13 +162,11 @@ async function checkSystemHealth() {
         }
 
     } catch (error) {
-        // Nếu có lỗi trong quá trình kiểm tra, đặt trạng thái critical
         healthStatus.status = 'critical';
         healthStatus.message = 'Lỗi kiểm tra hệ thống';
         healthStatus.details.push(`Health check error: ${error.message}`);
     }
 
-    // Trả về object trạng thái sức khỏe
     return healthStatus;
 }
 
@@ -211,7 +178,6 @@ async function checkSystemHealth() {
  */
 router.get('/alerts', async (req, res) => {
     try {
-        // Đếm số phiếu mới: số phiếu transfer/nhập xuất pending trong 24 giờ qua
         const newOrders = await new Promise((resolve, reject) => {
             db.all(`
                 SELECT COUNT(*) as count
@@ -223,18 +189,15 @@ router.get('/alerts', async (req, res) => {
             });
         });
 
-        // Lấy trạng thái sức khỏe hệ thống bằng cách gọi hàm checkSystemHealth
         const systemHealth = await checkSystemHealth();
 
-        // Trả về dữ liệu JSON chứa thông tin cảnh báo
         res.json({
-            newOrders, // Số đơn hàng mới
-            systemStatus: systemHealth.message, // Thông báo trạng thái hệ thống
-            systemHealth: systemHealth.status, // Trạng thái sức khỏe ('healthy', 'warning', 'critical')
-            systemDetails: systemHealth.details // Chi tiết các kiểm tra
+            newOrders,
+            systemStatus: systemHealth.message,
+            systemHealth: systemHealth.status,
+            systemDetails: systemHealth.details
         });
     } catch (err) {
-        // Trả về lỗi 500 nếu có lỗi trong quá trình xử lý
         res.status(500).json({ error: 'Failed to get alerts' });
     }
 });
@@ -263,7 +226,6 @@ router.get('/stats', async (req, res) => {
                 break;
         }
 
-        // Tổng số loại sản phẩm (đếm số bản ghi trong bảng products)
         const totalProducts = await new Promise((resolve, reject) => {
             db.get('SELECT COUNT(*) as total FROM products', (err, row) => {
                 if (err) reject(err);
@@ -271,7 +233,6 @@ router.get('/stats', async (req, res) => {
             });
         });
 
-        // Nhập hàng theo kỳ: tổng số lượng từ các giao dịch 'nhap'
         const monthlyImports = await new Promise((resolve, reject) => {
             db.get(`
                 SELECT SUM(quantity) as total
@@ -283,7 +244,6 @@ router.get('/stats', async (req, res) => {
             });
         });
 
-        // Xuất hàng theo kỳ: tổng số lượng từ các giao dịch 'xuat'
         const monthlyExports = await new Promise((resolve, reject) => {
             db.get(`
                 SELECT SUM(quantity) as total
@@ -295,7 +255,6 @@ router.get('/stats', async (req, res) => {
             });
         });
 
-        // Tổng giá trị tồn kho: tính tổng (giá * số lượng) cho tất cả sản phẩm có tồn kho
         const totalValue = await new Promise((resolve, reject) => {
             db.get(`
                 SELECT COALESCE(SUM(products.price * COALESCE(inventory.quantity, 0)), 0) as total
@@ -308,15 +267,13 @@ router.get('/stats', async (req, res) => {
             });
         });
 
-        // Trả về dữ liệu thống kê
         res.json({
-            totalProducts, // Tổng số sản phẩm
-            monthlyImports, // Số lượng nhập theo kỳ
-            monthlyExports, // Số lượng xuất theo kỳ
-            totalValue // Tổng giá trị tồn kho
+            totalProducts,
+            monthlyImports,
+            monthlyExports,
+            totalValue
         });
     } catch (err) {
-        // Trả về lỗi 500 nếu có lỗi trong quá trình truy vấn
         res.status(500).json({ error: 'Failed to get stats' });
     }
 });
@@ -329,57 +286,52 @@ router.get('/stats', async (req, res) => {
  */
 router.get('/recent-activities', async (req, res) => {
     try {
-        // Truy vấn 5 giao dịch kho gần nhất, kết hợp với thông tin sản phẩm
         const activities = await new Promise((resolve, reject) => {
             db.all(`
                 SELECT
                     it.reference_id,
                     it.type,
                     CASE
-                        WHEN type = 'nhap' THEN 'Nhập kho'  -- Tiêu đề cho giao dịch nhập
-                        WHEN type = 'xuat' THEN 'Xuất kho'  -- Tiêu đề cho giao dịch xuất
-                        ELSE 'Giao dịch kho'  -- Tiêu đề mặc định
+                        WHEN type = 'nhap' THEN 'Nhập kho'
+                        WHEN type = 'xuat' THEN 'Xuất kho'
+                        ELSE 'Giao dịch kho'
                     END as title,
                     CASE
-                        WHEN type = 'nhap' THEN p.name || ' - Nhập ' || quantity || ' đơn vị'  -- Mô tả nhập
-                        WHEN type = 'xuat' THEN p.name || ' - Xuất ' || quantity || ' đơn vị'  -- Mô tả xuất
-                        ELSE p.name || ' - Giao dịch ' || quantity || ' đơn vị'  -- Mô tả mặc định
+                        WHEN type = 'nhap' THEN p.name || ' - Nhập ' || quantity || ' đơn vị'
+                        WHEN type = 'xuat' THEN p.name || ' - Xuất ' || quantity || ' đơn vị'
+                        ELSE p.name || ' - Giao dịch ' || quantity || ' đơn vị'
                     END as description,
                     CASE
-                        WHEN type = 'nhap' THEN 'log-in'  -- Icon cho nhập
-                        WHEN type = 'xuat' THEN 'log-out'  -- Icon cho xuất
-                        ELSE 'package'  -- Icon mặc định
+                        WHEN type = 'nhap' THEN 'log-in'
+                        WHEN type = 'xuat' THEN 'log-out'
+                        ELSE 'package'
                     END as icon,
                     CASE
-                        WHEN type = 'nhap' THEN 'green'  -- Màu cho nhập
-                        WHEN type = 'xuat' THEN 'red'  -- Màu cho xuất
-                        ELSE 'blue'  -- Màu mặc định
+                        WHEN type = 'nhap' THEN 'green'
+                        WHEN type = 'xuat' THEN 'red'
+                        ELSE 'blue'
                     END as color,
-                    transaction_date as time  -- Thời gian giao dịch
+                    transaction_date as time
                 FROM inventory_transactions it
-                JOIN products p ON it.product_id = p.custom_id  -- Kết hợp với bảng products
-                ORDER BY transaction_date DESC  -- Sắp xếp theo thời gian giảm dần
-                LIMIT 5  -- Giới hạn 5 bản ghi
+                JOIN products p ON it.product_id = p.custom_id
+                ORDER BY transaction_date DESC
+                LIMIT 5
             `, (err, rows) => {
                 if (err) reject(err);
                 else {
-                    // Định dạng thời gian sang tiếng Việt
                     const formattedRows = rows.map(row => ({
                         ...row,
-                        time: new Date(row.time).toLocaleString('vi-VN') // Chuyển sang định dạng địa phương Việt Nam
+                        time: new Date(row.time).toLocaleString('vi-VN')
                     }));
                     resolve(formattedRows);
                 }
             });
         });
 
-        // Trả về danh sách hoạt động
         res.json(activities);
     } catch (err) {
-        // Trả về lỗi 500 nếu có lỗi trong quá trình truy vấn
         res.status(500).json({ error: 'Failed to get recent activities' });
     }
 });
 
-// Xuất router để sử dụng trong ứng dụng chính
 module.exports = router;

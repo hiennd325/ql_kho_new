@@ -1,15 +1,8 @@
-/**
- * File định nghĩa các route CRUD cho quản lý nhà cung cấp (suppliers)
- * Bao gồm: lấy danh sách, tạo, cập nhật, xóa nhà cung cấp, và lấy top suppliers
- */
+const express = require('express');
+const router = express.Router();
+const supplierModel = require('../models/supplier');
+const rateLimiter = require('../middleware/rateLimiter');
 
-// Import các module cần thiết
-const express = require('express'); // Framework web
-const router = express.Router(); // Tạo router instance
-const supplierModel = require('../models/supplier'); // Model xử lý logic nhà cung cấp
-const rateLimiter = require('../middleware/rateLimiter'); // Middleware giới hạn request
-
-// Cấu hình giới hạn: 100 request trong vòng 60 giây (60000 ms)
 const createSupplierLimiter = rateLimiter(100, 60 * 1000);
 
 /**
@@ -71,12 +64,10 @@ router.post('/', createSupplierLimiter, async (req, res) => {
     try {
         const { code, name, phone, email, address } = req.body;
 
-        // Kiểm tra mã nhà cung cấp bắt buộc
         if (!code) {
             return res.status(400).json({ error: 'Mã nhà cung cấp là bắt buộc' });
         }
 
-        // Validate số điện thoại nếu có
         if (phone) {
             const phoneRegex = /^\d{10}$/;
             if (!phoneRegex.test(phone)) {
@@ -84,7 +75,6 @@ router.post('/', createSupplierLimiter, async (req, res) => {
             }
         }
 
-        // Validate email nếu có
         if (email) {
             const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.com$/;
             if (!emailRegex.test(email)) {
@@ -92,11 +82,9 @@ router.post('/', createSupplierLimiter, async (req, res) => {
             }
         }
 
-        // Tạo nhà cung cấp mới
         const supplier = await supplierModel.createSupplier(code, name, name, phone, email, address);
         res.status(201).json(supplier);
     } catch (err) {
-        // Xử lý lỗi trùng mã
         if (err.message === 'Mã nhà cung cấp đã tồn tại') {
             return res.status(400).json({ error: err.message });
         }
@@ -118,12 +106,10 @@ router.put('/:id', async (req, res) => {
     try {
         const updates = req.body;
 
-        // Nếu cập nhật name, đồng thời cập nhật contact_person
         if (updates.name) {
             updates.contact_person = updates.name;
         }
 
-        // Validate số điện thoại nếu có
         if (updates.phone) {
             const phoneRegex = /^\d{10}$/;
             if (!phoneRegex.test(updates.phone)) {
@@ -131,7 +117,6 @@ router.put('/:id', async (req, res) => {
             }
         }
 
-        // Validate email nếu có
         if (updates.email) {
             const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.com$/;
             if (!emailRegex.test(updates.email)) {
@@ -139,11 +124,9 @@ router.put('/:id', async (req, res) => {
             }
         }
 
-        // Cập nhật nhà cung cấp
         const updatedSupplier = await supplierModel.updateSupplier(req.params.id, updates);
         res.json(updatedSupplier);
     } catch (err) {
-        // Xử lý lỗi trùng mã
         if (err.message === 'Mã nhà cung cấp đã tồn tại') {
             return res.status(400).json({ error: err.message });
         }
@@ -191,5 +174,4 @@ router.get('/count', async (req, res) => {
     }
 });
 
-// Xuất router
 module.exports = router;

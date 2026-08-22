@@ -1,14 +1,9 @@
-// Module quản lý người dùng - models/user.js
-// Module này cung cấp các chức năng CRUD cho người dùng, bao gồm
-// tạo tài khoản, xác thực đăng nhập, cập nhật thông tin và quản lý vai trò.
+const sqlite3 = require('sqlite3').verbose();
+const path = require('path');
+const bcrypt = require('bcrypt');
+const dotenv = require('dotenv');
+dotenv.config();
 
-const sqlite3 = require('sqlite3').verbose(); // Thư viện SQLite3 để quản lý CSDL
-const path = require('path'); // Xử lý đường dẫn file
-const bcrypt = require('bcrypt'); // Thư viện để hash mật khẩu bảo mật
-const dotenv = require('dotenv'); // Tải biến môi trường
-dotenv.config(); // Khởi tạo biến môi trường
-
-// Kết nối CSDL SQLite
 const db = new sqlite3.Database(path.join(__dirname, '../database.db'), (err) => {
     if (err) {
         console.error('Could not connect to database:', err.message);
@@ -26,16 +21,13 @@ const db = new sqlite3.Database(path.join(__dirname, '../database.db'), (err) =>
  */
 const createUser = async (username, password, role = 'staff', email = null, status = 'active') => {
     try {
-        // Check if username already exists
         const existingUser = await findUserByUsername(username);
         if (existingUser) {
             throw new Error('Username already exists');
         }
 
-        // Hash mật khẩu với salt rounds = 10
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Thực thi INSERT query
         const result = await new Promise((resolve, reject) => {
             db.run('INSERT INTO users (username, password, role, email, status) VALUES (?, ?, ?, ?, ?)', [username, hashedPassword, role, email, status], function(err) {
                 if (err) {
@@ -113,10 +105,9 @@ const getUserById = async (id) => {
 const updateUser = async (id, updates) => {
     try {
         const { username, password, role, email, status } = updates;
-        let setClause = []; // Mảng chứa các trường cần update
-        let values = []; // Mảng chứa giá trị tương ứng
+        let setClause = [];
+        let values = [];
 
-        // Check if username is being updated and already exists
         if (username) {
             const existingUser = await findUserByUsername(username);
             if (existingUser && existingUser.id !== parseInt(id)) {
@@ -142,13 +133,12 @@ const updateUser = async (id, updates) => {
             setClause.push('status = ?');
             values.push(status);
         }
-        values.push(id); // Thêm id vào cuối mảng values
+        values.push(id);
 
         if (setClause.length === 0) {
             throw new Error('No updates provided');
         }
 
-        // Thực thi UPDATE query
         await new Promise((resolve, reject) => {
             db.run(`UPDATE users SET ${setClause.join(', ')} WHERE id = ?`, values, (err) => {
                 if (err) reject(err);
@@ -156,7 +146,6 @@ const updateUser = async (id, updates) => {
             });
         });
 
-        // Trả về thông tin user sau khi cập nhật
         return await getUserById(id);
     } catch (err) {
         console.error('Detailed error in updateUser:', err);
@@ -200,13 +189,12 @@ const getUsersCount = async () => {
     }
 };
 
-// Xuất các hàm để sử dụng trong các module khác
 module.exports = {
-    createUser, // Tạo người dùng mới với mật khẩu được hash
-    findUserByUsername, // Tìm người dùng theo tên đăng nhập
-    getAllUsers, // Lấy danh sách tất cả người dùng
-    getUserById, // Lấy thông tin người dùng theo ID
-    updateUser, // Cập nhật thông tin người dùng
-    deleteUser, // Xóa người dùng
-    getUsersCount // Đếm tổng số người dùng
+    createUser,
+    findUserByUsername,
+    getAllUsers,
+    getUserById,
+    updateUser,
+    deleteUser,
+    getUsersCount
 };

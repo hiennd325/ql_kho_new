@@ -20,14 +20,13 @@ import { useAuth } from '../context/AuthContext';
 const ReportsPage = () => {
   const { isDarkMode } = useTheme();
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState('audits'); // 'audits', 'inventory'
+  const [activeTab, setActiveTab] = useState('audits');
   const [audits, setAudits] = useState([]);
   const [inventoryReport, setInventoryReport] = useState([]);
   const [warehouses, setWarehouses] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Filters
   const [searchTerm, setSearchTerm] = useState('');
   const [warehouseFilter, setWarehouseFilter] = useState('');
   const [dateRange, setDateRange] = useState({ start: '', end: '' });
@@ -35,12 +34,10 @@ const ReportsPage = () => {
   const [totalPages, setTotalPages] = useState(1);
   const limit = 10;
 
-  // Modal states
   const [isAuditModalOpen, setIsAuditModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [selectedAudit, setSelectedAudit] = useState(null);
   
-  // Audit Form state
   const [auditForm, setAuditForm] = useState({
     code: '',
     date: new Date().toISOString().split('T')[0],
@@ -253,7 +250,7 @@ const ReportsPage = () => {
 
   return (
     <div className="space-y-6">
-      {/* Tab Switcher */}
+      
       <div className="flex bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl shadow-2xl border dark:border-white/10 border-white/60 p-1 rounded-xl border border-gray-200 dark:border-slate-800 w-full sm:w-fit shadow-sm overflow-x-auto scrollbar-hide">
         <button
           onClick={() => setActiveTab('audits')}
@@ -269,7 +266,7 @@ const ReportsPage = () => {
         </button>
       </div>
 
-      {/* Filters (only for audits and inventory) */}
+      
       <div className="bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl shadow-2xl border dark:border-white/10 border-white/60 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 flex flex-wrap gap-4 items-end">
           <div className="flex-1 min-w-[200px] space-y-1">
             <label className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest ml-1">Tìm kiếm</label>
@@ -339,7 +336,7 @@ const ReportsPage = () => {
           </div>
         </div>
 
-      {/* Main Content Area */}
+      
       <div className="bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl shadow-2xl border dark:border-white/10 border-white/60 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 overflow-hidden min-h-[400px]">
         {loading ? (
           <div className="flex items-center justify-center h-64 text-gray-400 italic dark:text-slate-500">Đang tải báo cáo...</div>
@@ -383,7 +380,7 @@ const ReportsPage = () => {
               </table>
             </div>
 
-            {/* Pagination */}
+            
             <div className="px-6 py-4 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between bg-gray-50/30 dark:bg-slate-800/30">
               <span className="text-xs text-gray-500 dark:text-slate-400 font-medium">Trang {currentPage} trên {totalPages}</span>
               <div className="flex gap-2">
@@ -424,7 +421,7 @@ const ReportsPage = () => {
         )}
       </div>
 
-      {/* Add Audit Modal */}
+      
       {isAuditModalOpen && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
           <div className="bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl shadow-2xl border dark:border-white/10 border-white/60 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col animate-in fade-in zoom-in duration-200 border dark:border-slate-800">

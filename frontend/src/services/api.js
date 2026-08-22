@@ -9,7 +9,6 @@ const api = axios.create({
   baseURL: API_URL,
 });
 
-// Request interceptor for adding auth token
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
@@ -23,7 +22,6 @@ api.interceptors.request.use(
   }
 );
 
-// Response interceptor for handling 401 errors
 api.interceptors.response.use(
   (response) => response,
   (error) => {

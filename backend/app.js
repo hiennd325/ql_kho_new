@@ -1,28 +1,23 @@
-// Import các module cần thiết cho ứng dụng
-const express = require('express'); // Framework web cho Node.js
-const bodyParser = require('body-parser'); // Middleware để parse JSON body
-const cors = require('cors'); // Middleware để xử lý CORS
-const sqlite3 = require('sqlite3').verbose(); // SQLite database driver
-const db = require('./db'); // Database connection instance
-const fs = require('fs'); // File system module
-const path = require('path'); // Module để xử lý đường dẫn
+const express = require('express');
+const bodyParser = require('body-parser');
+const cors = require('cors');
+const sqlite3 = require('sqlite3').verbose();
+const db = require('./db');
+const fs = require('fs');
+const path = require('path');
 
 const { authenticate, authorizeAdmin } = require('./middleware/auth');
 
-// Tạo instance của Express app
 const app = express();
-// Đặt port từ biến môi trường hoặc mặc định 3000
 const port = process.env.PORT || 3000;
 
-// Cấu hình CORS để cho phép frontend truy cập
 app.use(cors({
-  origin: '*',  // Cho phép tất cả origins trong môi trường development
-  credentials: true, // Cho phép gửi credentials
-  methods: ['GET', 'POST', 'PUT', 'DELETE'], // Các HTTP methods được phép
-  allowedHeaders: ['Content-Type', 'Authorization'] // Headers được phép
+  origin: '*',
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-// Middleware để parse JSON body từ requests
 app.use(bodyParser.json());
 
 app.use((req, res, next) => {
@@ -30,36 +25,28 @@ app.use((req, res, next) => {
     next();
 });
 
-// Middleware để xử lý routes
 app.use((req, res, next) => {
-    // Chuyển hướng root path đến login.html
     if (req.path === '/') {
         return res.redirect('/login.html');
     }
     next();
 });
 
-// Import và sử dụng API v1 routes
 const apiV1Routes = require('./routes/api');
 app.use('/api/v1', apiV1Routes);
 
-// Serve static files từ thư mục frontend
 app.use(express.static(path.join(__dirname, '../frontend')));
 
-
-// Middleware xử lý lỗi toàn cục
 app.use((err, req, res, next) => {
-    console.error(err.stack); // Log lỗi ra console
-    res.status(500).json({ error: 'Internal server error' }); // Trả về lỗi 500
+    console.error(err.stack);
+    res.status(500).json({ error: 'Internal server error' });
 });
 
-// Khởi động server
 const server = app.listen(port, () => {
     console.log(`Server running on http://localhost:${port}`);
     console.log('Server started successfully');
 });
 
-// Import hàm dọn dẹp backup
 const cleanupOldBackups = require('./cleanup_backups');
 
 // Hàm tạo backup database
@@ -70,7 +57,6 @@ function createDatabaseBackup() {
             console.error('Error creating database backup:', err.message);
         } else {
             console.log(`Database backup created: ${backupPath}`);
-            // Dọn dẹp các backup cũ, chỉ giữ lại 1 file mới nhất
             cleanupOldBackups(1);
         }
     });
@@ -80,10 +66,8 @@ function createDatabaseBackup() {
 function gracefulShutdown() {
     console.log('Received shutdown signal, creating database backup and closing connections...');
     
-    // Tạo backup database trước khi đóng
     createDatabaseBackup();
     
-    // Đóng database connection
     db.close((err) => {
         if (err) {
             console.error('Error closing database:', err.message);
@@ -91,7 +75,6 @@ function gracefulShutdown() {
             console.log('Database connection closed.');
         }
         
-        // Đóng server
         server.close(() => {
             console.log('Server closed.');
             process.exit(0);
@@ -99,18 +82,15 @@ function gracefulShutdown() {
     });
 }
 
-// Xử lý các tín hiệu shutdown
-process.on('SIGINT', gracefulShutdown);  // Ctrl+C
-process.on('SIGTERM', gracefulShutdown); // Termination signal
-process.on('SIGUSR2', gracefulShutdown); // Nodemon restart
+process.on('SIGINT', gracefulShutdown);
+process.on('SIGTERM', gracefulShutdown);
+process.on('SIGUSR2', gracefulShutdown);
 
-// Xử lý uncaught exceptions
 process.on('uncaughtException', (err) => {
     console.error('Uncaught Exception:', err);
     gracefulShutdown();
 });
 
-// Xử lý unhandled rejections
 process.on('unhandledRejection', (reason, promise) => {
     console.error('Unhandled Rejection at:', promise, 'reason:', reason);
     gracefulShutdown();

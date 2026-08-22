@@ -151,7 +151,7 @@ const DashboardPage = () => {
 
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6 max-w-[1600px] mx-auto pb-10">
-      {/* Top Header Section */}
+      
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6 mb-6 sm:mb-8">
         <div>
           <h2 className={`text-xl sm:text-3xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Tổng quan vận hành</h2>
@@ -180,7 +180,7 @@ const DashboardPage = () => {
         </div>
       </div>
 
-      {/* Stat Cards - responsive grid: 1 col on mobile, 2 cols on tablet/small desktop, 4 cols on wide desktop */}
+      
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
         <StatCard
           label="Sản phẩm"
@@ -228,9 +228,9 @@ const DashboardPage = () => {
         />
       </div>
 
-      {/* Bento Grid Layout */}
+      
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Main Chart Section - spans 8 cols on desktop */}
+        
         <motion.div 
           variants={item} 
           className={`col-span-1 lg:col-span-8 min-w-0 p-4 sm:p-6 rounded-[28px] border shadow-xl backdrop-blur-xl transition-all duration-300 hover:border-[#000000]/20 ${
@@ -298,7 +298,7 @@ const DashboardPage = () => {
           </div>
         </motion.div>
 
-        {/* System Health Status - spans 4 cols on desktop */}
+        
         <motion.div 
           variants={item} 
           className={`col-span-1 lg:col-span-4 min-w-0 p-4 sm:p-6 rounded-[28px] border shadow-xl flex flex-col justify-between backdrop-blur-xl transition-all duration-300 hover:border-[#000000]/20 ${
@@ -326,7 +326,7 @@ const DashboardPage = () => {
           </div>
         </motion.div>
 
-        {/* Recent Activity Table Section - spans 8 cols on desktop */}
+        
         <motion.div 
           variants={item} 
           className={`col-span-1 lg:col-span-8 min-w-0 rounded-[28px] border shadow-xl overflow-hidden backdrop-blur-xl transition-all duration-300 hover:border-[#000000]/20 ${
@@ -381,7 +381,7 @@ const DashboardPage = () => {
           </div>
         </motion.div>
 
-        {/* Warehouse Capacity & Storage Occupancy Widget - spans 4 cols on desktop */}
+        
         <motion.div 
           variants={item} 
           className={`col-span-1 lg:col-span-4 min-w-0 p-4 sm:p-6 rounded-[28px] border shadow-xl flex flex-col justify-between backdrop-blur-xl transition-all duration-300 hover:border-[#000000]/20 ${

@@ -1,13 +1,8 @@
-// Module quản lý kho - models/warehouse.js
-// Module này cung cấp các chức năng CRUD cho kho hàng,
-// bao gồm quản lý dung lượng, cập nhật mức sử dụng hiện tại và truy vấn sản phẩm trong kho.
+const sqlite3 = require('sqlite3').verbose();
+const path = require('path');
+const dotenv = require('dotenv');
+dotenv.config();
 
-const sqlite3 = require('sqlite3').verbose(); // Thư viện SQLite3 để quản lý CSDL
-const path = require('path'); // Xử lý đường dẫn file
-const dotenv = require('dotenv'); // Tải biến môi trường
-dotenv.config(); // Khởi tạo biến môi trường
-
-// Kết nối CSDL SQLite
 const db = new sqlite3.Database(path.join(__dirname, '../database.db'), (err) => {
     if (err) {
         console.error('Could not connect to database:', err.message);
@@ -16,27 +11,22 @@ const db = new sqlite3.Database(path.join(__dirname, '../database.db'), (err) =>
 
 const createWarehouse = async (name, location, capacity, custom_id = null) => {
     try {
-        // Đảm bảo location không null, mặc định là chuỗi rỗng nếu không cung cấp
         const safeLocation = location || '';
 
-        // Kiểm tra custom_id phải được cung cấp
         if (!custom_id) {
             throw new Error('custom_id is required');
         }
 
-        // Kiểm tra mã kho đã tồn tại chưa
         const existingWarehouse = await getWarehouseById(custom_id);
         if (existingWarehouse) {
             throw new Error('Mã kho đã tồn tại');
         }
 
-        // Kiểm tra sức chứa phải là số nguyên lớn hơn 0
         const parsedCapacity = Number(capacity);
         if (capacity === undefined || capacity === null || capacity === '' || isNaN(parsedCapacity) || !Number.isInteger(parsedCapacity) || parsedCapacity <= 0) {
             throw new Error('Sức chứa phải là số nguyên lớn hơn 0');
         }
 
-        // Chèn kho mới vào CSDL. Nếu tên kho trống hoặc chỉ chứa khoảng trắng, truyền null để kích hoạt NOT NULL constraint
         const dbName = name && name.trim() !== '' ? name : null;
         const result = await new Promise((resolve, reject) => {
             db.run('INSERT INTO warehouses (custom_id, name, location, capacity) VALUES (?, ?, ?, ?)', [custom_id, dbName, safeLocation, parsedCapacity], function(err) {
@@ -180,7 +170,6 @@ const deleteWarehouse = async (custom_id) => {
 // Trả về: Tổng số lượng sản phẩm trong kho
 const updateCurrentUsage = async (warehouseCustomId) => {
     try {
-        // Tính tổng số lượng tồn kho trong kho này
         const totalUsage = await new Promise((resolve, reject) => {
             db.get('SELECT SUM(quantity) as total FROM inventory WHERE warehouse_id = ?', [warehouseCustomId], (err, row) => {
                 if (err) reject(err);
@@ -188,7 +177,6 @@ const updateCurrentUsage = async (warehouseCustomId) => {
             });
         });
 
-        // Cập nhật current_usage trong bảng warehouses
         await new Promise((resolve, reject) => {
             db.run('UPDATE warehouses SET current_usage = ? WHERE custom_id = ?', [totalUsage, warehouseCustomId], (err) => {
                 if (err) reject(err);
@@ -217,14 +205,13 @@ const getWarehousesCount = async () => {
     }
 };
 
-// Xuất các hàm để sử dụng trong các module khác
 module.exports = {
-    createWarehouse, // Tạo kho mới
-    getWarehouses, // Lấy danh sách tất cả kho
-    getWarehouseById, // Lấy kho theo ID
-    updateWarehouse, // Cập nhật thông tin kho
-    getWarehouseProducts, // Lấy sản phẩm trong kho
-    deleteWarehouse, // Xóa kho
-    getWarehousesCount, // Đếm tổng số kho
-    updateCurrentUsage // Cập nhật mức sử dụng kho
+    createWarehouse,
+    getWarehouses,
+    getWarehouseById,
+    updateWarehouse,
+    getWarehouseProducts,
+    deleteWarehouse,
+    getWarehousesCount,
+    updateCurrentUsage
 };

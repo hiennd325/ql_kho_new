@@ -1,14 +1,7 @@
-/**
- * File định nghĩa các route quản lý người dùng (users)
- * Bao gồm: lấy danh sách, tạo, cập nhật, xóa người dùng
- * Các route tạo, cập nhật, xóa yêu cầu quyền admin
- */
-
-// Import các module cần thiết
-const express = require('express'); // Framework web
-const router = express.Router(); // Tạo router instance
-const userModel = require('../models/user'); // Model xử lý logic người dùng
-const { authorizeAdmin } = require('../middleware/auth'); // Middleware kiểm tra quyền admin
+const express = require('express');
+const router = express.Router();
+const userModel = require('../models/user');
+const { authorizeAdmin } = require('../middleware/auth');
 
 /**
  * Lấy danh sách tất cả người dùng
@@ -23,17 +16,14 @@ router.get('/', async (req, res) => {
         const { search, role, status } = req.query;
         let users = await userModel.getAllUsers();
 
-        // Filter by role if specified
         if (role) {
             users = users.filter(u => u.role === role);
         }
 
-        // Filter by status if specified
         if (status) {
             users = users.filter(u => u.status === status);
         }
 
-        // Search by username or email if specified
         if (search) {
             const searchLower = search.toLowerCase();
             users = users.filter(u => 
@@ -42,7 +32,6 @@ router.get('/', async (req, res) => {
             );
         }
 
-        // Remove password field before sending to client
         const safeUsers = users.map(u => {
             const { password, ...safeUser } = u;
             return safeUser;
@@ -55,7 +44,6 @@ router.get('/', async (req, res) => {
     }
 });
 
-// Provide a simple count endpoint before '/:id' so '/count' doesn't match ':id'
 /**
  * Lấy số lượng người dùng
  * GET /users/count
@@ -80,7 +68,6 @@ router.get('/:id', async (req, res) => {
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
         }
-        // Remove password field before sending
         const { password, ...safeUser } = user;
         res.json(safeUser);
     } catch (err) {
@@ -99,7 +86,6 @@ router.post('/', authorizeAdmin, async (req, res) => {
     try {
         const { username, password, role, email, status } = req.body;
         const newUser = await userModel.createUser(username, password, role, email, status);
-        // Remove password field
         const { password: pw, ...safeUser } = newUser;
         res.status(201).json(safeUser);
     } catch (err) {
@@ -118,20 +104,16 @@ router.put('/:id', authorizeAdmin, async (req, res) => {
     try {
         const userIdToUpdate = req.params.id;
 
-        // Get user info to check their username
         const userToUpdate = await userModel.getUserById(userIdToUpdate);
 
         if (!userToUpdate) {
             return res.status(404).json({ error: 'User not found' });
         }
 
-        // Prevent editing the main 'admin' account, but allow the admin to edit their own info if their ID matches.
-        // This handles the case where the logged-in admin is the one being edited.
         if (userToUpdate.username === 'admin' && userToUpdate.id != req.user.id) {
              return res.status(403).json({ error: 'Không thể chỉnh sửa tài khoản quản trị viên mặc định.' });
         }
 
-        // A more specific check: prevent changing the role of the default admin
         if (userToUpdate.username === 'admin' && req.body.role && req.body.role !== 'admin') {
             return res.status(403).json({ error: 'Không thể thay đổi vai trò của quản trị viên mặc định.' });
         }
@@ -146,7 +128,6 @@ router.put('/:id', authorizeAdmin, async (req, res) => {
             status
         });
 
-        // Remove password field
         const { password: pw, ...safeUser } = updatedUser;
         res.json(safeUser);
     } catch (err) {
@@ -165,19 +146,16 @@ router.delete('/:id', authorizeAdmin, async (req, res) => {
         const userIdToDelete = req.params.id;
         const requestingUserId = req.user.id;
 
-        // Prevent user from deleting themselves
         if (userIdToDelete == requestingUserId) {
             return res.status(403).json({ error: 'Bạn không thể tự xóa tài khoản của mình.' });
         }
 
-        // Get user info to check their username
         const userToDelete = await userModel.getUserById(userIdToDelete);
 
         if (!userToDelete) {
             return res.status(404).json({ error: 'User not found' });
         }
         
-        // Prevent deleting the main 'admin' account
         if (userToDelete.username === 'admin') {
             return res.status(403).json({ error: 'Không thể xóa tài khoản quản trị viên mặc định.' });
         }
@@ -190,5 +168,4 @@ router.delete('/:id', authorizeAdmin, async (req, res) => {
     }
 });
 
-// Xuất router để sử dụng trong ứng dụng chính
 module.exports = router;

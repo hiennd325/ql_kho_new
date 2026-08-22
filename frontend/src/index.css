@@ -2,7 +2,6 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens from assets_convert */
 @theme {
   --color-primary: #000000;
   --color-primary-light: #333333;
@@ -80,7 +79,6 @@ body {
   background: #475569;
 }
 
-/* Custom scrollbar for better look */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -99,7 +97,6 @@ body {
   background: #cbd5e1;
 }
 
-/* Hide scrollbar utility */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
@@ -121,7 +118,6 @@ body {
   body { animation: none !important; }
 }
 
-/* Stat card expansion layout */
 .stat-cards-container {
   display: flex;
   flex-wrap: wrap;
@@ -157,7 +153,6 @@ body {
   }
 }
 
-/* Glassmorphism Design System */
 :root {
   --radius-pill: 9999px;
   --radius-card-lg: 32px;
@@ -247,5 +242,3 @@ body {
 .dark .text-ink-subtle {
   color: #64748b;
 }
-
-

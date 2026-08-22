@@ -30,10 +30,9 @@ const WarehousesPage = () => {
   const [transfers, setTransfers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [activeTab, setActiveTab] = useState('list'); // 'list' or 'transfers'
+  const [activeTab, setActiveTab] = useState('list');
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -43,7 +42,6 @@ const WarehousesPage = () => {
   const [warehouseProducts, setWarehouseProducts] = useState([]);
   const [availableProducts, setAvailableProducts] = useState([]);
   
-  // Transfer state
   const [transferData, setTransferData] = useState({
     from_warehouse_id: '',
     to_warehouse_id: '',
@@ -51,7 +49,6 @@ const WarehousesPage = () => {
   });
   const [transferItems, setTransferItems] = useState([]);
 
-  // Form state
   const [formData, setFormData] = useState({
     custom_id: '',
     name: '',
@@ -79,14 +76,12 @@ const WarehousesPage = () => {
     fetchData();
   }, [fetchData]);
 
-  // Handle from_warehouse change to fetch its products
   useEffect(() => {
     const fetchProductsForTransfer = async () => {
       if (transferData.from_warehouse_id) {
         try {
           const response = await api.get(`/warehouses/${transferData.from_warehouse_id}/products`);
           setAvailableProducts(response.data);
-          // Reset transfer items when warehouse changes
           setTransferItems([]);
         } catch (error) {
           console.error('Error fetching warehouse products:', error);
@@ -181,7 +176,6 @@ const WarehousesPage = () => {
       return;
     }
     
-    // Prepare items for API
     const items = transferItems.map(item => ({
       product_id: item.product_id,
       quantity: item.quantity
@@ -225,11 +219,10 @@ const WarehousesPage = () => {
         ...newItems[index], 
         product_id: value, 
         max_quantity: product ? product.quantity : 0,
-        quantity: 1 // reset quantity when product changes
+        quantity: 1
       };
     } else if (field === 'quantity') {
       const numValue = parseInt(value) || 0;
-      // ensure quantity doesn't exceed max_quantity
       newItems[index] = { 
         ...newItems[index], 
         quantity: Math.min(Math.max(1, numValue), newItems[index].max_quantity)
@@ -277,7 +270,7 @@ const WarehousesPage = () => {
         confirmText="Xóa vĩnh viễn"
       />
 
-      {/* Stats */}
+      
       <div className={`p-6 rounded-2xl border shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6 transition-colors duration-300 ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>
         <div className={`flex items-center gap-5 px-4`}>
           <div className={`p-4 rounded-2xl ${isDarkMode ? 'bg-[#000000]/10 text-[#ffffff]' : 'bg-[#000000]/8 text-[#000000]'}`}>
@@ -314,7 +307,7 @@ const WarehousesPage = () => {
         </div>
       </div>
 
-      {/* Tabs & Search */}
+      
       <div className={`flex flex-col xl:flex-row xl:items-center justify-between gap-6 p-4 rounded-2xl border shadow-sm transition-colors duration-300 ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>
         <div className={`flex p-1.5 rounded-xl w-fit ${isDarkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
           <button
@@ -571,7 +564,7 @@ const WarehousesPage = () => {
         </div>
       )}
 
-      {/* Add/Edit Modal */}
+      
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className={`rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border transition-all ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>
@@ -650,7 +643,7 @@ const WarehousesPage = () => {
         </div>
       )}
 
-      {/* Transfer Modal */}
+      
       {isTransferModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className={`rounded-[32px] shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden border flex flex-col transition-all ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>
@@ -790,7 +783,7 @@ const WarehousesPage = () => {
         </div>
       )}
 
-      {/* Detail Modal */}
+      
       {isDetailOpen && selectedWarehouse && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className={`rounded-[32px] shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden border flex flex-col transition-all ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>

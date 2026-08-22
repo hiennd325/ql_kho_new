@@ -31,13 +31,11 @@ const ProductsPage = () => {
   const [brandFilter, setBrandFilter] = useState('all');
   const limit = 6;
 
-  // Modal states
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
-  // Form states
   const [formData, setFormData] = useState({
     customId: '',
     name: '',
@@ -205,7 +203,7 @@ const ProductsPage = () => {
 
   return (
     <div className="space-y-6">
-      {/* Stats & Actions */}
+      
       <div className={`flex flex-col xl:flex-row xl:items-center justify-between gap-6 sm:gap-8 p-5 sm:p-8 rounded-[24px] sm:rounded-[32px] border shadow-[0_8px_30px_rgb(0,0,0,0.02)] mb-6 sm:mb-8 transition-colors duration-300 ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>
         <div className="flex items-center gap-4 sm:gap-6">
           <div className="bg-gradient-to-br from-[#000000] to-[#000000] p-3 sm:p-5 rounded-[18px] sm:rounded-[24px] text-white shadow-xl shadow-[#000000]/20">
@@ -237,7 +235,7 @@ const ProductsPage = () => {
         </div>
       </div>
 
-      {/* Filters */}
+      
       <div className={`p-4 sm:p-5 rounded-2xl shadow-sm border flex flex-col sm:flex-row gap-4 sm:gap-5 items-stretch sm:items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>
         <div className="relative group flex-1">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#000000] transition-colors" size={20} />
@@ -265,7 +263,7 @@ const ProductsPage = () => {
         </div>
       </div>
 
-      {/* Table */}
+      
       <div className={`rounded-[32px] shadow-[0_8px_30px_rgb(0,0,0,0.02)] border overflow-hidden transition-colors duration-300 ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -326,7 +324,7 @@ const ProductsPage = () => {
           </table>
         </div>
 
-        {/* Pagination */}
+        
         <div className={`px-4 sm:px-8 py-4 sm:py-6 border-t flex flex-col sm:flex-row items-center justify-between gap-3 transition-colors duration-300 ${isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50/30 border-slate-100'}`}>
           <p className="text-xs sm:text-sm text-slate-500 font-medium text-center sm:text-left">
             <span className={`font-black ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{(currentPage - 1) * limit + 1}</span> - <span className={`font-black ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{Math.min(currentPage * limit, totalCount)}</span> / <span className={`font-black ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{totalCount}</span>
@@ -353,7 +351,7 @@ const ProductsPage = () => {
         </div>
       </div>
 
-      {/* Add Modal */}
+      
       {isAddModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className={`rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border transition-all ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>
@@ -446,7 +444,7 @@ const ProductsPage = () => {
         </div>
       )}
 
-      {/* Edit Modal */}
+      
       {isEditModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className={`rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border transition-all ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>
@@ -532,7 +530,7 @@ const ProductsPage = () => {
         </div>
       )}
 
-      {/* Detail Modal */}
+      
       {isDetailModalOpen && selectedProduct && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className={`rounded-[32px] shadow-2xl w-full max-w-2xl overflow-hidden border transition-all ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>

@@ -1,7 +1,6 @@
-// Import các module cần thiết
-const jwt = require('jsonwebtoken'); // Module để tạo và verify JWT tokens
-const dotenv = require('dotenv'); // Module để load biến môi trường
-dotenv.config(); // Load biến từ file .env
+const jwt = require('jsonwebtoken');
+const dotenv = require('dotenv');
+dotenv.config();
 
 /**
  * Middleware để xác thực JWT token
@@ -9,16 +8,14 @@ dotenv.config(); // Load biến từ file .env
  * Nếu hợp lệ, thêm thông tin user vào req.user
  */
 function authenticate(req, res, next) {
-  // Lấy token từ header Authorization (format: "Bearer <token>")
   const token = req.headers.authorization?.split(' ')[1];
   if (!token) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
   try {
-    // Verify token với secret key
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // Lưu thông tin user đã decode vào request
-    next(); // Tiếp tục xử lý request
+    req.user = decoded;
+    next();
   } catch (err) {
     return res.status(403).json({ error: 'Forbidden' });
   }

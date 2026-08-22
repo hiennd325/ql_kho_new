@@ -1,13 +1,8 @@
-// Module quản lý nhà cung cấp - models/supplier.js
-// Module này cung cấp các chức năng CRUD cho nhà cung cấp,
-// bao gồm tạo, đọc, cập nhật, xóa và thống kê nhà cung cấp hàng đầu.
+const sqlite3 = require('sqlite3').verbose();
+const path = require('path');
+const dotenv = require('dotenv');
+dotenv.config();
 
-const sqlite3 = require('sqlite3').verbose(); // Thư viện SQLite3 để quản lý CSDL
-const path = require('path'); // Xử lý đường dẫn file
-const dotenv = require('dotenv'); // Tải biến môi trường
-dotenv.config(); // Khởi tạo biến môi trường
-
-// Kết nối CSDL SQLite
 const db = new sqlite3.Database(path.join(__dirname, '../database.db'), (err) => {
     if (err) {
         console.error('Could not connect to database:', err.message);
@@ -19,17 +14,14 @@ const db = new sqlite3.Database(path.join(__dirname, '../database.db'), (err) =>
 // Trả về: Đối tượng nhà cung cấp vừa tạo
 const createSupplier = async (code, name, contactPerson, phone, email, address) => {
     try {
-        // Kiểm tra mã nhà cung cấp đã tồn tại chưa
         const existingSupplier = await getSupplierByCode(code);
         if (existingSupplier) {
             throw new Error('Mã nhà cung cấp đã tồn tại');
         }
 
-        // Chuyển chuỗi trống thành null để kích hoạt ràng buộc NOT NULL của CSDL
         const dbName = (name && name.trim() !== '') ? name : null;
 
         const result = await new Promise((resolve, reject) => {
-            // Chèn nhà cung cấp mới vào CSDL
             db.run('INSERT INTO suppliers (code, name, contact_person, phone, email, address) VALUES (?, ?, ?, ?, ?, ?)', [code, dbName, contactPerson, phone, email, address], function(err) {
                 if (err) {
                     reject(err);
@@ -115,7 +107,6 @@ const updateSupplier = async (idOrCode, updates) => {
         const setClause = [];
         const values = [];
         
-        // Check if code is being updated and already exists for another supplier
         if (code) {
             const existingSupplier = await getSupplierByCode(code);
             if (existingSupplier && existingSupplier.id != idOrCode && existingSupplier.code != idOrCode) {
@@ -225,14 +216,13 @@ const getSuppliersCount = async () => {
     }
 };
 
-// Xuất các hàm để sử dụng trong các module khác
 module.exports = {
-    createSupplier, // Tạo nhà cung cấp mới
-    getSuppliers, // Lấy danh sách nhà cung cấp
-    getSupplierById, // Lấy theo ID
-    getSupplierByCode, // Lấy theo mã
-    updateSupplier, // Cập nhật nhà cung cấp
-    deleteSupplier, // Xóa nhà cung cấp
-    getTopSuppliers, // Lấy nhà cung cấp hàng đầu
-    getSuppliersCount // Đếm tổng số nhà cung cấp
+    createSupplier,
+    getSuppliers,
+    getSupplierById,
+    getSupplierByCode,
+    updateSupplier,
+    deleteSupplier,
+    getTopSuppliers,
+    getSuppliersCount
 };

@@ -40,7 +40,7 @@ const RegisterPage = () => {
 
   return (
     <div className={`min-h-screen flex items-center justify-center relative overflow-hidden font-sans transition-colors duration-300 bg-transparent`}>
-      {/* Theme Toggle */}
+      
       <div className="absolute top-6 right-6 z-20">
         <button
           onClick={toggleTheme}
@@ -51,7 +51,7 @@ const RegisterPage = () => {
         </button>
       </div>
 
-      {/* Background blobs */}
+      
       <div className={`absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full blur-[120px] animate-pulse ${isDarkMode ? 'bg-[#000000]/15' : 'bg-[#000000]/8'}`}></div>
       <div className={`absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full blur-[120px] animate-pulse ${isDarkMode ? 'bg-[#000000]/15' : 'bg-[#000000]/6'}`} style={{ animationDelay: '1s' }}></div>
 

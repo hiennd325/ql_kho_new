@@ -1,14 +1,9 @@
-// Module quản lý chuyển kho - models/transfers.js
-// Module này xử lý việc tạo, quản lý và cập nhật trạng thái các phiếu chuyển kho
-// giữa các kho khác nhau, bao gồm kiểm tra tồn kho và cập nhật số lượng.
+const sqlite3 = require('sqlite3').verbose();
+const path = require('path');
+const dotenv = require('dotenv');
+const warehouseModel = require('./warehouse');
+dotenv.config();
 
-const sqlite3 = require('sqlite3').verbose(); // Thư viện SQLite3 để quản lý CSDL
-const path = require('path'); // Xử lý đường dẫn file
-const dotenv = require('dotenv'); // Tải biến môi trường
-const warehouseModel = require('./warehouse'); // Import model kho để cập nhật sử dụng kho
-dotenv.config(); // Khởi tạo biến môi trường
-
-// Kết nối CSDL SQLite
 const db = new sqlite3.Database(path.join(__dirname, '../database.db'), (err) => {
     if (err) {
         console.error('Could not connect to database:', err.message);
@@ -22,49 +17,40 @@ const createTransfer = async (transferData) => {
     try {
         const { from_warehouse_id, to_warehouse_id, items, user_id, notes } = transferData;
 
-        // Kiểm tra số lượng hợp lệ
         for (const item of items) {
             if (!item.quantity || item.quantity <= 0) {
                 throw new Error('Quantity must be greater than 0');
             }
         }
 
-        // Kiểm tra kho nguồn tồn tại
         const fromWarehouse = await warehouseModel.getWarehouseById(from_warehouse_id);
         if (!fromWarehouse) {
             throw new Error('From warehouse does not exist');
         }
 
-        // Kiểm tra kho đích tồn tại
         const toWarehouse = await warehouseModel.getWarehouseById(to_warehouse_id);
         if (!toWarehouse) {
             throw new Error('To warehouse does not exist');
         }
 
-        // Tạo mã code duy nhất cho phiếu chuyển kho
         const code = `DC${Date.now()}`;
 
         return await new Promise((resolve, reject) => {
-            // Sử dụng transaction để đảm bảo tính toàn vẹn dữ liệu
             db.serialize(() => {
-                // Bắt đầu transaction
                 db.run('BEGIN TRANSACTION');
 
-                // Chèn thông tin phiếu chuyển kho
                 db.run(`INSERT INTO transfers (code, from_warehouse_id, to_warehouse_id, status, user_id, notes)
                         VALUES (?, ?, ?, 'pending', ?, ?)`,
                     [code, from_warehouse_id, to_warehouse_id, user_id, notes],
                     function (err) {
                         if (err) {
-                            db.run('ROLLBACK'); // Rollback nếu có lỗi
+                            db.run('ROLLBACK');
                             return reject(err);
                         }
 
                         const transferId = this.lastID;
-                        // Chuẩn bị statement để chèn các item
                         const itemStmt = db.prepare(`INSERT INTO transfer_items (transfer_id, product_id, quantity) VALUES (?, ?, ?)`);
 
-                        // Chèn từng item trong phiếu chuyển kho
                         items.forEach(item => {
                             itemStmt.run(transferId, item.product_id, item.quantity, (err) => {
                                 if (err) {
@@ -74,13 +60,11 @@ const createTransfer = async (transferData) => {
                             });
                         });
 
-                        // Hoàn tất statement
                         itemStmt.finalize((err) => {
                             if (err) {
                                 db.run('ROLLBACK');
                                 return reject(err);
                             }
-                            // Commit transaction
                             db.run('COMMIT', (err) => {
                                 if (err) reject(err);
                                 else resolve({ id: transferId, code });
@@ -167,24 +151,12 @@ const getTransferById = async (id) => {
     }
 };
 
-
 const updateTransferStatus = async (id, status) => {
     try {
         const transfer = await getTransferById(id);
         if (!transfer) throw new Error('Transfer not found');
 
-        // // State Guard: Chống cập nhật phiếu đã hoàn thành/hủy
-        // if (transfer.status === 'completed' || transfer.status === 'cancelled') {
-        //     throw new Error('Cannot change status of a completed or cancelled transfer');
-        // }
-
-        // // State Guard: Chống duplicate status update (Replay attack)
-        // if (status === transfer.status) {
-        //     throw new Error('New status cannot be the same as the current status');
-        // }
-
         if (status === 'completed') {
-            // Get to_warehouse capacity and current usage
             const toWarehouse = await new Promise((resolve, reject) => {
                 db.get('SELECT capacity, current_usage FROM warehouses WHERE custom_id = ?', [transfer.to_warehouse_id], (err, row) => {
                     if (err) reject(err);
@@ -204,7 +176,6 @@ const updateTransferStatus = async (id, status) => {
             }
         }
 
-
         const result = await new Promise((resolve, reject) => {
             db.run('UPDATE transfers SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
                 [status, id], function (err) {
@@ -216,15 +187,11 @@ const updateTransferStatus = async (id, status) => {
                 });
         });
 
-
         if (status === 'completed') {
             for (const item of transfer.items) {
-
                 await updateInventoryForTransfer(item.product_id, transfer.from_warehouse_id, -item.quantity);
-
                 await updateInventoryForTransfer(item.product_id, transfer.to_warehouse_id, item.quantity);
             }
-
 
             await warehouseModel.updateCurrentUsage(transfer.from_warehouse_id);
             await warehouseModel.updateCurrentUsage(transfer.to_warehouse_id);
@@ -235,7 +202,6 @@ const updateTransferStatus = async (id, status) => {
         throw err;
     }
 };
-
 
 const updateInventoryForTransfer = async (productId, warehouseCustomId, quantityChange) => {
     try {
@@ -304,11 +270,10 @@ const deleteTransfer = async (id) => {
     }
 };
 
-// Xuất các hàm để sử dụng trong các module khác
 module.exports = {
-    createTransfer, // Tạo phiếu chuyển kho mới
-    getTransfers, // Lấy danh sách phiếu chuyển kho
-    getTransferById, // Lấy phiếu chuyển kho theo ID
-    updateTransferStatus, // Cập nhật trạng thái phiếu
-    deleteTransfer // Xóa phiếu chuyển kho
+    createTransfer,
+    getTransfers,
+    getTransferById,
+    updateTransferStatus,
+    deleteTransfer
 };

@@ -1,29 +1,23 @@
+const express = require('express');
+const router = express.Router();
+const productModel = require('../models/product');
+const rateLimiter = require('../middleware/rateLimiter');
 
-const express = require('express'); // Framework web
-const router = express.Router(); // Tạo router instance
-const productModel = require('../models/product'); // Model xử lý logic sản phẩm
-const rateLimiter = require('../middleware/rateLimiter'); // Middleware giới hạn request
-
-// Cấu hình giới hạn: 100 request trong vòng 60 giây (60000 ms)
 const createProductLimiter = rateLimiter(100, 60 * 1000);
 
 router.get('/', async (req, res) => {
     try {
-        // Lấy các tham số từ query string
         const { search, category, brand, page = 1, limit = 10 } = req.query;
         const pageNum = parseInt(page);
         const limitNum = parseInt(limit);
 
-        // Kiểm tra tính hợp lệ của tham số page
         if (isNaN(pageNum) || pageNum < 1) {
             return res.status(400).json({ error: 'Invalid page parameter' });
         }
-        // Kiểm tra tính hợp lệ của tham số limit (1-100)
         if (isNaN(limitNum) || limitNum < 1 || limitNum > 100) {
             return res.status(400).json({ error: 'Invalid limit parameter (must be between 1 and 100)' });
         }
 
-        // Gọi model để lấy danh sách sản phẩm với bộ lọc
         const result = await productModel.getProducts(search, category, brand, pageNum, limitNum);
         res.json(result);
     } catch (err) {
@@ -39,7 +33,6 @@ router.get('/', async (req, res) => {
  */
 router.get('/count', async (req, res) => {
     try {
-        // Gọi model để lấy tổng số sản phẩm
         const count = await productModel.getProductsCount();
         res.json({ count });
     } catch (err) {
@@ -56,20 +49,16 @@ router.get('/count', async (req, res) => {
  */
 router.get('/export', async (req, res) => {
     try {
-        // Lấy tham số bộ lọc từ query
         const { search, category, brand } = req.query;
-        // Lấy tất cả sản phẩm (tối đa 1000) với bộ lọc
         const products = await productModel.getProducts(search, category, brand, 1, 1000);
 
-        // Tạo header cho CSV với tiếng Việt
         const csvHeaders = ['ID', 'Tên sản phẩm', 'Mô tả', 'Giá', 'Danh mục', 'Thương hiệu', 'Số lượng', 'Ngày tạo'];
         let csvContent = csvHeaders.join(',') + '\n';
 
-        // Thêm từng dòng dữ liệu sản phẩm
         products.products.forEach(product => {
             const row = [
                 product.id,
-                `"${product.name}"`,  // Bao bọc bằng dấu ngoặc để tránh lỗi với dấu phẩy
+                `"${product.name}"`,
                 `"${product.description || ''}"`,
                 product.price,
                 `"${product.category || ''}"`,
@@ -80,14 +69,12 @@ router.get('/export', async (req, res) => {
             csvContent += row.join(',') + '\n';
         });
 
-        // Thiết lập headers cho download CSV
         res.setHeader('Content-Type', 'text/csv; charset=utf-8');
         res.setHeader('Content-Disposition', 'attachment; filename="products.csv"');
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
         res.setHeader('Pragma', 'no-cache');
         res.setHeader('Expires', '0');
 
-        // Gửi file CSV với BOM để đảm bảo encoding UTF-8
         res.send('﻿' + csvContent);
     } catch (err) {
         console.error('Export error:', err);
@@ -136,7 +123,6 @@ router.post('/', createProductLimiter, async (req, res) => {
     try {
         const { name, description, price, category, brand, customId } = req.body;
         
-        // Kiểm tra giá sản phẩm (phải là số và >= 0)
         if (price !== undefined) {
             const numPrice = Number(price);
             if (isNaN(numPrice) || numPrice < 0 || typeof price === 'boolean') {
@@ -147,11 +133,9 @@ router.post('/', createProductLimiter, async (req, res) => {
         const product = await productModel.createProduct(name, description, price, category, brand, customId);
         res.status(201).json(product);
     } catch (err) {
-        // Xử lý lỗi cụ thể từ model
         if (err.message === 'Mã sản phẩm đã tồn tại') {
             return res.status(400).json({ error: err.message });
         }
-        // Bắt lỗi constraint NOT NULL từ SQLite
         if (err.message && err.message.includes('NOT NULL constraint failed')) {
             return res.status(500).json({ error: err.message });
         }
@@ -169,7 +153,6 @@ router.put('/:id', async (req, res) => {
     try {
         const { name, description, price, category, brand, customId } = req.body;
         
-        // Kiểm tra giá sản phẩm (phải là số và >= 0)
         if (price !== undefined) {
             const numPrice = Number(price);
             if (isNaN(numPrice) || numPrice < 0 || typeof price === 'boolean') {
@@ -181,11 +164,9 @@ router.put('/:id', async (req, res) => {
         const updatedProduct = await productModel.updateProduct(req.params.id, updates);
         res.json(updatedProduct);
     } catch (err) {
-        // Xử lý lỗi cụ thể từ model
         if (err.message === 'Mã sản phẩm đã tồn tại') {
             return res.status(400).json({ error: err.message });
         }
-        // Bắt lỗi constraint NOT NULL từ SQLite
         if (err.message && err.message.includes('NOT NULL constraint failed')) {
             return res.status(500).json({ error: err.message });
         }
@@ -211,5 +192,4 @@ router.delete('/:id', async (req, res) => {
     }
 });
 
-// Xuất router
 module.exports = router;

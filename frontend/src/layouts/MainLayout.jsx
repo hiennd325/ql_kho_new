@@ -67,7 +67,6 @@ const MainLayout = ({ children }) => {
   return (
     <div className={`min-h-screen flex flex-col overflow-x-hidden font-sans selection:bg-[#000000]/12 selection:text-[#000000] transition-colors duration-300 ${isDarkMode ? 'text-slate-100' : 'text-slate-900'} bg-transparent`}>
       
-      {/* Floating Header */}
       <header className={`fixed z-50 transition-all duration-500 ease-in-out inset-x-0 mx-auto w-[calc(100%-2rem)] max-w-[1500px] border shadow-2xl ${
         isScrolled 
           ? `top-2 rounded-2xl backdrop-blur-2xl ${
@@ -83,7 +82,6 @@ const MainLayout = ({ children }) => {
       }`}>
         <div className={`flex items-center justify-between px-4 sm:px-6 lg:px-8 transition-all duration-500 ${isScrolled ? 'h-16' : 'h-20'}`}>
           
-          {/* Logo & Mobile Menu Toggle */}
           <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <button
               onClick={() => setIsMobileMenuOpen(true)}
@@ -102,7 +100,6 @@ const MainLayout = ({ children }) => {
             </Link>
           </div>
 
-          {/* Desktop Navigation */}
           <nav className="hidden xl:flex items-center gap-1 2xl:gap-1.5 flex-1 justify-center px-2">
             {navItems.map((item) => {
               const isActive = location.pathname === item.path;
@@ -129,7 +126,6 @@ const MainLayout = ({ children }) => {
             })}
           </nav>
 
-          {/* Right Actions */}
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <button
               onClick={toggleTheme}
@@ -161,7 +157,6 @@ const MainLayout = ({ children }) => {
         </div>
       </header>
 
-      {/* Mobile Menu Overlay */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <>
@@ -244,9 +239,7 @@ const MainLayout = ({ children }) => {
         )}
       </AnimatePresence>
 
-      {/* Main Content Area */}
       <main className="flex-1 w-full flex flex-col relative pt-28">
-        {/* Page Header (Title + Status) */}
         <div className="px-4 sm:px-6 lg:px-10 pt-6 pb-2 max-w-[1500px] w-full mx-auto">
           <div className="flex flex-col">
             <h1 className={`text-2xl sm:text-3xl font-black tracking-tight uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
@@ -275,7 +268,6 @@ const MainLayout = ({ children }) => {
         </div>
       </main>
 
-      {/* Confirmation Modal for Logout */}
       <ConfirmationModal
         isOpen={isLogoutModalOpen}
         onClose={() => setIsLogoutModalOpen(false)}

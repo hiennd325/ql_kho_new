@@ -1,4 +1,3 @@
-// Bộ nhớ lưu trữ số lượng request tạm thời theo IP
 const rateLimits = new Map();
 
 /**
@@ -8,12 +7,10 @@ const rateLimits = new Map();
  */
 function rateLimiter(limit, windowMs) {
     return (req, res, next) => {
-        // Lấy IP của Client (xử lý trường hợp qua proxy hoặc load balancer)
         const ip = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress;
         const now = Date.now();
 
         if (!rateLimits.has(ip)) {
-            // Đăng ký IP mới
             rateLimits.set(ip, {
                 requests: 1,
                 resetTime: now + windowMs
@@ -23,30 +20,26 @@ function rateLimiter(limit, windowMs) {
 
         const rateData = rateLimits.get(ip);
 
-        // Nếu đã qua khoảng thời gian giới hạn, reset lại bộ đếm
         if (now > rateData.resetTime) {
             rateData.requests = 1;
             rateData.resetTime = now + windowMs;
             return next();
         }
 
-        // Nếu vượt quá giới hạn request
         if (rateData.requests >= limit) {
             const retryAfter = Math.ceil((rateData.resetTime - now) / 1000);
-            res.setHeader('Retry-After', retryAfter); // Header tiêu chuẩn báo thời gian đợi
+            res.setHeader('Retry-After', retryAfter);
             return res.status(429).json({
                 error: 'Too Many Requests',
                 message: `Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau ${retryAfter} giây.`
             });
         }
 
-        // Tăng số lượng request đã gửi lên 1
         rateData.requests += 1;
         next();
     };
 }
 
-// Hàm dọn dẹp bộ nhớ định kỳ để tránh rò rỉ bộ nhớ (Memory Leak)
 setInterval(() => {
     const now = Date.now();
     for (const [ip, data] of rateLimits.entries()) {
@@ -54,6 +47,6 @@ setInterval(() => {
             rateLimits.delete(ip);
         }
     }
-}, 5 * 60 * 1000); // Dọn dẹp mỗi 5 phút
+}, 5 * 60 * 1000);
 
 module.exports = rateLimiter;

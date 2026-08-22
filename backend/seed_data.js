@@ -1,9 +1,3 @@
-// seed_data.js — Tạo dữ liệu giả lập hệ thống hoạt động 6 tháng (tính đến hiện tại)
-// Đảm bảo đúng cấu trúc toàn bộ các bảng trong cơ sở dữ liệu SQLite:
-// users, warehouses, suppliers, products, inventory, inventory_transactions,
-// transfers, transfer_items, sales_orders, sales_order_items, audits, audit_items.
-//
-// Chạy: node seed_data.js   (từ thư mục backend)
 
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
@@ -27,7 +21,6 @@ const GET = (sql, params = []) =>
 const ALL = (sql, params = []) =>
     new Promise((resolve, reject) => db.all(sql, params, (e, r) => e ? reject(e) : resolve(r)));
 
-// ---- PRNG Deterministic để kết quả nhất quán ----
 const SEED = 20260822;
 let _s = SEED >>> 0;
 function srand() {
@@ -42,7 +35,7 @@ const ts = () => Date.now().toString(36) + crypto.randomBytes(3).toString('hex')
 
 const NOW = new Date();
 const DAY_MS = 86400000;
-const SIMULATION_DAYS = 180; // 6 tháng = ~180 ngày
+const SIMULATION_DAYS = 180;
 
 // Hàm lấy ngày cách đây `daysAgo` ngày, kèm giờ ngẫu nhiên trong giờ làm việc
 function formatDateTime(daysAgo, hourMin = 8, hourMax = 18) {
@@ -51,7 +44,6 @@ function formatDateTime(daysAgo, hourMin = 8, hourMax = 18) {
     return d.toISOString().slice(0, 19).replace('T', ' ');
 }
 
-// Dữ liệu mẫu danh mục, thương hiệu, sản phẩm
 const CATEGORIES = ['Điện thoại', 'Laptop', 'Phụ kiện', 'Máy tính bảng', 'Đồng hồ thông minh', 'Âm thanh'];
 const CAT_BRANDS = {
     'Điện thoại': ['Apple', 'Samsung', 'Xiaomi', 'Oppo'],
@@ -170,7 +162,6 @@ async function main() {
     await RUN('PRAGMA foreign_keys = OFF');
     await RUN('BEGIN TRANSACTION');
 
-    // 1) Đảm bảo schema hoàn chỉnh
     await RUN(`
         CREATE TABLE IF NOT EXISTS transfer_items (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -182,7 +173,6 @@ async function main() {
         )
     `);
 
-    // 2) Xóa sạch dữ liệu cũ và reset autoincrement
     const tables = [
         'audit_items', 'audits', 'sales_order_items', 'sales_orders',
         'transfer_items', 'transfers', 'inventory_transactions',
@@ -195,27 +185,23 @@ async function main() {
     }
     console.log('✓ Đã dọn dẹp toàn bộ bảng dữ liệu cũ.');
 
-    // 3) USERS
     const users = [];
     const adminPasswordHash = await bcrypt.hash('Duchien@12', 10);
     const defaultAdminHash = await bcrypt.hash('Admin@123', 10);
     const staffPasswordHash = await bcrypt.hash('Staff@123', 10);
 
-    // Admin chính của hệ thống
     const admin1 = await RUN(
         `INSERT INTO users (username, email, password, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
         ['hiennd325', 'hiennd325@qlkho.vn', adminPasswordHash, 'admin', 'active', formatDateTime(SIMULATION_DAYS)]
     );
     users.push({ id: admin1.lastID, username: 'hiennd325', role: 'admin' });
 
-    // Admin phụ
     const admin2 = await RUN(
         `INSERT INTO users (username, email, password, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
         ['admin', 'admin@qlkho.vn', defaultAdminHash, 'admin', 'active', formatDateTime(SIMULATION_DAYS)]
     );
     users.push({ id: admin2.lastID, username: 'admin', role: 'admin' });
 
-    // Danh sách nhân viên kho
     const staffList = [
         { u: 'lan.nt', name: 'Nguyễn Thị Lan', mail: 'lan.nt@qlkho.vn' },
         { u: 'tuan.vv', name: 'Vũ Văn Tuấn', mail: 'tuan.vv@qlkho.vn' },
@@ -239,7 +225,6 @@ async function main() {
     const staffUsers = users.filter(u => u.role === 'staff');
     console.log(`✓ Đã tạo ${users.length} tài khoản người dùng (2 admin, ${staffUsers.length} staff).`);
 
-    // 4) WAREHOUSES
     const warehouses = [];
     for (const w of WAREHOUSES_DATA) {
         await RUN(
@@ -250,7 +235,6 @@ async function main() {
     }
     console.log(`✓ Đã tạo ${warehouses.length} kho bãi: ${warehouses.map(w => w.id).join(', ')}.`);
 
-    // 5) SUPPLIERS
     const suppliers = [];
     for (const sup of SUPPLIERS_DATA) {
         const r = await RUN(
@@ -261,7 +245,6 @@ async function main() {
     }
     console.log(`✓ Đã tạo ${suppliers.length} nhà cung cấp.`);
 
-    // 6) PRODUCTS
     const products = [];
     let pSeq = 0;
     for (const cat of CATEGORIES) {
@@ -286,8 +269,6 @@ async function main() {
     }
     console.log(`✓ Đã tạo ${products.length} sản phẩm trên ${CATEGORIES.length} danh mục.`);
 
-    // 7) TIẾN HÀNH MÔ PHỎNG 6 THÁNG (NGÀY 180 -> NGÀY 0)
-    // Hệ thống theo dõi tồn kho thực tế: stock[warehouse_id][product_id] = quantity
     const stock = {};
     for (const w of warehouses) {
         stock[w.id] = {};
@@ -302,10 +283,8 @@ async function main() {
     let totalSalesOrders = 0;
     let totalAudits = 0;
 
-    // A) Nhập hàng ban đầu ở tháng thứ 6 (để khởi tạo tồn kho dồi dào)
     for (const w of warehouses) {
         for (const p of products) {
-            // Nhập ban đầu từ 25 đến 80 sản phẩm
             const initialQty = randInt(25, 80);
             const sup = pick(suppliers);
             const ref = `NHAP-INIT-${ts()}`;
@@ -319,9 +298,7 @@ async function main() {
         }
     }
 
-    // B) Mô phỏng từng ngày trong 180 ngày qua
     for (let day = SIMULATION_DAYS - 1; day >= 0; day--) {
-        // 1. Nhập hàng bổ sung (định kỳ mỗi 2-4 ngày có vài lô hàng mới về các kho)
         if (day % 3 === 0 || chance(0.35)) {
             const batchCount = randInt(2, 6);
             for (let b = 0; b < batchCount; b++) {
@@ -341,7 +318,6 @@ async function main() {
             }
         }
 
-        // 2. Xuất bán lẻ / Đơn hàng hàng ngày (mỗi ngày có 4-12 lượt xuất hàng)
         const dailyExportCount = randInt(5, 12);
         for (let e = 0; e < dailyExportCount; e++) {
             const w = pick(warehouses);
@@ -349,7 +325,6 @@ async function main() {
             const currentStock = stock[w.id][p.custom_id] || 0;
 
             if (currentStock <= 2) {
-                // Hàng quá ít, không xuất để tránh âm kho
                 continue;
             }
 
@@ -366,7 +341,6 @@ async function main() {
             totalExports++;
         }
 
-        // 3. Sales Orders (đơn hàng thương mại) — 2 đến 6 đơn mỗi ngày
         const ordersToday = randInt(2, 6);
         for (let o = 0; o < ordersToday; o++) {
             const cust = pick(CUSTOMERS_DATA);
@@ -383,10 +357,8 @@ async function main() {
                 orderTotal += unitPrice * itemQty;
             }
 
-            // Trạng thái đơn hàng
             let status = 'completed';
             if (day <= 3) {
-                // Đơn hàng gần đây có thể đang pending
                 status = pick(['completed', 'completed', 'pending', 'pending', 'cancelled']);
             } else {
                 status = chance(0.9) ? 'completed' : (chance(0.5) ? 'cancelled' : 'pending');
@@ -409,14 +381,12 @@ async function main() {
             totalSalesOrders++;
         }
 
-        // 4. Chuyển kho (Transfers) — mỗi vài ngày có 1 phiếu chuyển kho
         if (day % 4 === 0 || chance(0.25)) {
             const [fromW, toW] = shuffle(warehouses).slice(0, 2);
             const user = pick(staffUsers);
             const transferCode = `DC${Date.now()}${randInt(100, 999)}`;
             const transferDate = formatDateTime(day, 9, 17);
 
-            // Số mặt hàng chuyển
             const numItems = randInt(1, 3);
             const itemsToTransfer = [];
 
@@ -439,7 +409,6 @@ async function main() {
                     status = chance(0.85) ? 'completed' : (chance(0.5) ? 'cancelled' : 'in_progress');
                 }
 
-                // Cột product_id và quantity ở transfers table lưu item chính để tương thích
                 const primaryItem = itemsToTransfer[0];
                 const trRes = await RUN(
                     `INSERT INTO transfers (code, from_warehouse_id, to_warehouse_id, product_id, quantity, status, user_id, notes, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -447,14 +416,12 @@ async function main() {
                 );
                 const transferId = trRes.lastID;
 
-                // Thêm vào transfer_items
                 for (const item of itemsToTransfer) {
                     await RUN(
                         `INSERT INTO transfer_items (transfer_id, product_id, quantity) VALUES (?, ?, ?)`,
                         [transferId, item.product_id, item.quantity]
                     );
 
-                    // Nếu completed, cập nhật số lượng thực tế
                     if (status === 'completed') {
                         stock[fromW.id][item.product_id] -= item.quantity;
                         stock[toW.id][item.product_id] += item.quantity;
@@ -464,7 +431,6 @@ async function main() {
             }
         }
 
-        // 5. Kiểm kê kho (Audits) — định kỳ hàng tuần / 2 tuần tại mỗi kho
         if (day % 14 === 0) {
             for (const w of warehouses) {
                 const user = pick(staffUsers);
@@ -478,7 +444,6 @@ async function main() {
 
                 for (const p of auditedProds) {
                     const sysQty = stock[w.id][p.custom_id] || 0;
-                    // Lệch nhẹ từ -2 đến +2 trong 30% trường hợp, còn lại khớp 100%
                     const diff = chance(0.3) ? randInt(-2, 2) : 0;
                     const actualQty = Math.max(0, sysQty + diff);
                     const discrepancy = actualQty - sysQty;
@@ -521,13 +486,10 @@ async function main() {
     console.log(`  - Phiếu chuyển kho (transfers): ${totalTransfers}`);
     console.log(`  - Đợt kiểm kê (audits): ${totalAudits}`);
 
-    // 8) GHI TỒN KHO THỰC TẾ VÀO BẢNG INVENTORY VÀ CẬP NHẬT SỨC CHỨA KHO
-    // Đảm bảo có một vài sản phẩm tồn kho thấp (1-10) và 1-2 sản phẩm hết hàng (0) để test cảnh báo
     let lowStockCount = 0;
     let outOfStockCount = 0;
     let totalInvRecords = 0;
 
-    // Chọn chủ đích 2 sản phẩm hết hàng và 5 sản phẩm tồn kho thấp ở một số kho
     const targetOutOfStockProds = products.slice(0, 2).map(p => p.custom_id);
     const targetLowStockProds = products.slice(2, 7).map(p => p.custom_id);
 
@@ -535,7 +497,6 @@ async function main() {
         for (const p of products) {
             let qty = stock[w.id][p.custom_id] || 0;
 
-            // Áp dụng tình huống cảnh báo cho các sản phẩm mục tiêu
             if (targetOutOfStockProds.includes(p.custom_id)) {
                 qty = 0;
             } else if (targetLowStockProds.includes(p.custom_id)) {
@@ -558,7 +519,6 @@ async function main() {
             else if (qty <= 10) lowStockCount++;
         }
 
-        // Cập nhật current_usage cho kho
         const usageRes = await GET(
             `SELECT COALESCE(SUM(quantity), 0) as total FROM inventory WHERE warehouse_id = ?`,
             [w.id]
@@ -571,7 +531,6 @@ async function main() {
     console.log(`✓ Đã tạo ${totalInvRecords} bản ghi tồn kho (inventory).`);
     console.log(`  (Cảnh báo: ${lowStockCount} vị trí tồn thấp <=10, ${outOfStockCount} vị trí hết hàng =0)`);
 
-    // 9) KIỂM TRA TÍNH TOÀN VẸN VÀ BÁO CÁO TỔNG HỢP
     const span = await GET(`SELECT MIN(transaction_date) minD, MAX(transaction_date) maxD FROM inventory_transactions`);
     const completedSales = await GET(`SELECT COALESCE(SUM(total_amount), 0) total FROM sales_orders WHERE status = 'completed'`);
     const totalInventoryValue = await GET(`

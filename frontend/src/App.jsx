@@ -3,7 +3,6 @@ import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import MainLayout from './layouts/MainLayout';
 
-// Pages
 import WelcomePage from './pages/WelcomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -26,12 +25,10 @@ function App() {
       <AuthProvider>
       <Router>
         <Routes>
-          {/* Public Routes */}
           <Route path="/" element={<WelcomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
-          {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<MainLayout><DashboardPage /></MainLayout>} />
             <Route path="/products" element={<MainLayout><ProductsPage /></MainLayout>} />
@@ -40,13 +37,11 @@ function App() {
             <Route path="/inventory" element={<MainLayout><InventoryPage /></MainLayout>} />
             <Route path="/reports" element={<MainLayout><ReportsPage /></MainLayout>} />
             
-            {/* Admin only routes */}
             <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
               <Route path="/users" element={<MainLayout><UsersPage /></MainLayout>} />
             </Route>
           </Route>
 
-          {/* Catch-all */}
           <Route path="/404" element={<NotFoundPage />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

@@ -1,12 +1,6 @@
-/**
- * File định nghĩa các route quản lý kho bãi (warehouses)
- * Bao gồm: lấy danh sách, tạo, cập nhật, xóa kho, và lấy sản phẩm trong kho
- */
-
-// Import các module cần thiết
-const express = require('express'); // Framework web
-const router = express.Router(); // Tạo router instance
-const warehouseModel = require('../models/warehouse'); // Model xử lý logic kho
+const express = require('express');
+const router = express.Router();
+const warehouseModel = require('../models/warehouse');
 
 /**
  * Route lấy danh sách tất cả kho bãi
@@ -66,7 +60,6 @@ router.post('/', async (req, res) => {
         const warehouse = await warehouseModel.createWarehouse(name, location, capacity, custom_id);
         res.status(201).json(warehouse);
     } catch (err) {
-        // Xử lý lỗi trùng mã kho hoặc sức chứa không hợp lệ
         if (err.message === 'Mã kho đã tồn tại' || err.message === 'Sức chứa phải là số nguyên lớn hơn 0') {
             res.status(400).json({ error: err.message });
         } else if (err.message.includes('NOT NULL constraint failed')) {
@@ -131,5 +124,4 @@ router.get('/count', async (req, res) => {
     }
 });
 
-// Xuất router
 module.exports = router;

@@ -30,7 +30,6 @@ const InventoryPage = () => {
   const { isDarkMode } = useTheme();
   const location = useLocation();
 
-  // Parse query params to initialize/sync activeTab and searchTerm
   const queryParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
   const initialTab = queryParams.get('type') === 'xuat' ? 'export' : 'import';
   const initialSearch = queryParams.get('search') || '';
@@ -43,8 +42,7 @@ const InventoryPage = () => {
   const [suppliers, setSuppliers] = useState([]);
   const [loading, setLoading] = useState(true);
   
-  // Filters
-  const [activeTab, setActiveTab] = useState(initialTab); // 'import', 'export', 'alerts'
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(initialSearch);
   const [currentPage, setCurrentPage] = useState(1);
@@ -53,7 +51,6 @@ const InventoryPage = () => {
   const [warehouseFilter, setWarehouseFilter] = useState('');
   const limit = 10;
 
-  // Sync state if query params change
   useEffect(() => {
     const type = queryParams.get('type');
     const search = queryParams.get('search');
@@ -66,7 +63,6 @@ const InventoryPage = () => {
     }
   }, [queryParams]);
 
-  // Debounce search logic
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
@@ -75,7 +71,6 @@ const InventoryPage = () => {
     return () => clearTimeout(handler);
   }, [searchTerm]);
 
-  // Modal states
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -85,7 +80,6 @@ const InventoryPage = () => {
     setExpandedGroups(prev => ({ ...prev, [refId]: !prev[refId] }));
   };
 
-  // Form states
   const [importForm, setImportForm] = useState({
     supplier_id: '',
     warehouse_id: '',
@@ -107,7 +101,6 @@ const InventoryPage = () => {
           const response = await api.get(`/warehouses/${exportForm.warehouse_id}/products`);
           setExportAvailableProducts(response.data);
 
-          // Only reset products if they are no longer in the warehouse
           setExportForm(prev => {
             const newItems = prev.items.map(item => {
               const prod = response.data.find(p => p.id === item.product_id);
@@ -125,7 +118,6 @@ const InventoryPage = () => {
         }
       } else {
         setExportAvailableProducts([]);
-        // Optional: clear items if warehouse is deselected
         setExportForm(prev => ({...prev, items: [{ product_id: '', quantity: 1, max_quantity: 0 }]}));
       }
     };
@@ -290,7 +282,7 @@ const InventoryPage = () => {
 
   return (
     <div className="space-y-6">
-      {/* Stats Section */}
+      
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="Tổng nhập"
@@ -321,7 +313,7 @@ const InventoryPage = () => {
         />
       </div>
 
-      {/* Toolbar */}
+      
       <div className="relative z-20 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl shadow-2xl border dark:border-white/10 border-white/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-lg w-full lg:w-fit overflow-x-auto scrollbar-hide">
           <button
@@ -407,7 +399,7 @@ const InventoryPage = () => {
         </div>
       </div>
 
-      {/* Content */}
+      
       <div className="relative z-10 bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl shadow-2xl border dark:border-white/10 border-white/60 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -535,7 +527,7 @@ const InventoryPage = () => {
           </table>
         </div>
 
-        {/* Pagination */}
+        
         {activeTab !== 'alerts' && (
           <div className="px-8 py-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/30">
             <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
@@ -578,7 +570,7 @@ const InventoryPage = () => {
         )}
       </div>
 
-      {/* Import Modal */}
+      
       {isImportModalOpen && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-2 sm:p-4 backdrop-blur-sm overflow-y-auto">
           <div className={`rounded-[24px] sm:rounded-[32px] shadow-2xl w-full max-w-3xl overflow-hidden animate-in fade-in zoom-in duration-200 border transition-all my-auto ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>
@@ -681,7 +673,7 @@ const InventoryPage = () => {
         </div>
       )}
 
-      {/* Export Modal */}
+      
       {isExportModalOpen && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-2 sm:p-4 backdrop-blur-sm overflow-y-auto">
           <div className={`rounded-[24px] sm:rounded-[32px] shadow-2xl w-full max-w-3xl overflow-hidden animate-in fade-in zoom-in duration-200 border transition-all my-auto ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>

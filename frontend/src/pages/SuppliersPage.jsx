@@ -20,11 +20,9 @@ const SuppliersPage = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   
-  // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
 
-  // Form state
   const [formData, setFormData] = useState({
     code: '',
     name: '',
@@ -52,7 +50,6 @@ const SuppliersPage = () => {
   const handleAddEdit = async (e) => {
     e.preventDefault();
     
-    // Validation
     const phoneRegex = /^\d{10}$/;
     if (formData.phone && !phoneRegex.test(formData.phone)) {
       alert('Số điện thoại phải là 10 chữ số.');
@@ -109,7 +106,7 @@ const SuppliersPage = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header Actions */}
+      
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className={`p-3 rounded-lg ${isDarkMode ? 'bg-orange-900/20 text-orange-400' : 'bg-orange-100 text-orange-600'}`}>
@@ -196,7 +193,7 @@ const SuppliersPage = () => {
         </div>
       )}
 
-      {/* Add/Edit Modal */}
+      
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className={`rounded-[32px] shadow-2xl w-full max-w-2xl overflow-hidden border transition-all ${isDarkMode ? 'bg-slate-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/40' : 'bg-white/85 backdrop-blur-2xl border border-white/60 shadow-2xl shadow-slate-200/50'}`}>

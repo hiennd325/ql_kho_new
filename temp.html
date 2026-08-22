@@ -51,7 +51,7 @@ tailwind.config = {
   .filled-icon { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
   .screen { scroll-margin-top: 100px; }
 
-  /* Mesh Gradient — animated multi-color blend */
+  
   .mesh {
     position:fixed; inset:-15%; z-index:-2; pointer-events:none;
     background-color:#fdf8f8;
@@ -72,7 +72,7 @@ tailwind.config = {
     100% { background-position:0% 0%; }
   }
 
-  /* Glassmorphism — light & frosted */
+  
   .glass {
     background:rgba(255,255,255,.45);
     backdrop-filter:blur(20px) saturate(1.5);
@@ -105,7 +105,7 @@ tailwind.config = {
     box-shadow:0 6px 22px rgba(31,38,135,.07);
   }
 
-  /* Floating Elements */
+  
   .float { animation:floaty 6s ease-in-out infinite; }
   .float-slow { animation:floaty 9s ease-in-out infinite; }
   .float-delay { animation-delay:-3s; }
@@ -114,20 +114,20 @@ tailwind.config = {
   @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
   @keyframes floatyTilt { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-10px) rotate(3deg)} }
 
-  /* Fog gradient for cards */
+  
   .fog-gradient { background: radial-gradient(circle at top left, rgba(230,240,255,0.35) 0%, transparent 40%), radial-gradient(circle at bottom right, rgba(255,230,240,0.35) 0%, transparent 40%), radial-gradient(circle at center, rgba(240,255,230,0.25) 0%, transparent 50%); }
 
-  /* Smooth scroll */
+  
   html { scroll-behavior: smooth; }
 
-  /* Nav link active */
+  
   .nav-link { position:relative; }
   .nav-link::after { content:''; position:absolute; bottom:-2px; left:0; width:0; height:1.5px; background:#000; transition:width 0.25s ease; }
   .nav-link:hover::after { width:100%; }
   .nav-link.active { color:#000; }
   .nav-link.active::after { width:100%; }
 
-  /* Post image placeholder */
+  
   .img-placeholder { background: linear-gradient(135deg, #e5e2e1 0%, #f3f2ef 50%, #e5e2e1 100%); }
 
   @media (prefers-reduced-motion: reduce) {
@@ -137,12 +137,12 @@ tailwind.config = {
 </head>
 <body class="font-body">
 
-<!-- Aurora Background -->
+
 <div class="mesh"></div>
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- FLOATING NAVIGATION -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+
+
+
 <nav class="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[min(960px,calc(100%-2rem))] glass glass-pill">
   <div class="flex justify-between items-center px-6 py-3">
     <a href="#home" class="font-h1 text-[18px] font-bold tracking-tighter text-primary">The Journal</a>
@@ -157,14 +157,14 @@ tailwind.config = {
 </nav>
 
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- SCREEN 1: HOME -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+
+
+
 <section id="home" class="screen pt-32 pb-8">
 
-  <!-- Hero -->
+  
   <div class="max-w-[1280px] mx-auto px-6 md:px-10 mb-[140px] relative">
-    <!-- Floating decorative elements -->
+    
     <div class="float absolute -top-4 right-10 hidden lg:block">
       <div class="glass rounded-2xl w-14 h-14 flex items-center justify-center">
         <span class="material-symbols-outlined text-primary">auto_awesome</span>
@@ -199,7 +199,7 @@ tailwind.config = {
     </div>
   </div>
 
-  <!-- Featured Post (Large Card) -->
+  
   <div class="max-w-[1280px] mx-auto px-6 md:px-10 mb-[140px]">
     <a href="#post" class="group block glass-card rounded-3xl p-4">
       <div class="w-full aspect-[21/9] rounded-2xl overflow-hidden mb-6 relative">
@@ -219,7 +219,7 @@ tailwind.config = {
     </a>
   </div>
 
-  <!-- Latest Posts Grid (Large Cards, 2-col) -->
+  
   <div class="max-w-[1280px] mx-auto px-6 md:px-10 mb-[140px]">
     <div class="flex items-center justify-between mb-10">
       <h2 class="font-h3 text-h3 text-primary">Latest</h2>
@@ -228,7 +228,7 @@ tailwind.config = {
       </a>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-4 auto-rows-[minmax(220px,1fr)] gap-5">
-      <!-- Post 1 — large feature (2x2) -->
+      
       <a href="#post" class="group glass-card md:col-span-2 md:row-span-2 rounded-2xl overflow-hidden flex flex-col p-0 h-full">
         <div class="flex-1 min-h-[200px] overflow-hidden">
           <div class="w-full h-full img-placeholder flex items-center justify-center fog-gradient group-hover:scale-[1.03] transition-transform duration-500">
@@ -242,7 +242,7 @@ tailwind.config = {
           <span class="text-[13px] text-outline">Jan 12, 2025 · 8 min read</span>
         </div>
       </a>
-      <!-- Post 2 — wide (2 cols) -->
+      
       <a href="#post" class="group glass-card md:col-span-2 rounded-2xl overflow-hidden flex flex-col p-0 h-full">
         <div class="flex-1 min-h-[140px] overflow-hidden">
           <div class="w-full h-full img-placeholder flex items-center justify-center fog-gradient group-hover:scale-[1.03] transition-transform duration-500">
@@ -255,7 +255,7 @@ tailwind.config = {
           <span class="text-[13px] text-outline">Jan 5, 2025 · 6 min read</span>
         </div>
       </a>
-      <!-- Post 3 — small -->
+      
       <a href="#post" class="group glass-card rounded-2xl overflow-hidden flex flex-col p-0 h-full">
         <div class="flex-1 min-h-[120px] overflow-hidden">
           <div class="w-full h-full img-placeholder flex items-center justify-center fog-gradient group-hover:scale-[1.03] transition-transform duration-500">
@@ -268,7 +268,7 @@ tailwind.config = {
           <span class="text-[12px] text-outline">Dec 28, 2024</span>
         </div>
       </a>
-      <!-- Post 4 — small -->
+      
       <a href="#post" class="group glass-card rounded-2xl overflow-hidden flex flex-col p-0 h-full">
         <div class="flex-1 min-h-[120px] overflow-hidden">
           <div class="w-full h-full img-placeholder flex items-center justify-center fog-gradient group-hover:scale-[1.03] transition-transform duration-500">
@@ -284,7 +284,7 @@ tailwind.config = {
     </div>
   </div>
 
-  <!-- Newsletter CTA -->
+  
   <div id="newsletter" class="max-w-[800px] mx-auto text-center px-8 mb-[160px] relative">
     <div class="float absolute -top-6 -right-4 hidden lg:block">
       <div class="glass rounded-2xl w-12 h-12 flex items-center justify-center">
@@ -309,14 +309,14 @@ tailwind.config = {
 </section>
 
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- SCREEN 2: SINGLE POST -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+
+
+
 <section id="post" class="screen py-20 border-t border-outline-variant/40">
 
   <div class="max-w-[1280px] mx-auto px-6 md:px-10">
 
-    <!-- Post Header -->
+    
     <div class="max-w-[780px] mx-auto text-center mb-[80px] relative">
       <div class="float absolute -top-6 right-0 hidden lg:block">
         <div class="glass rounded-2xl w-11 h-11 flex items-center justify-center">
@@ -334,14 +334,14 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Hero Image -->
+    
     <div class="w-full aspect-[21/9] rounded-3xl overflow-hidden mb-[80px] glass-card">
       <div class="w-full h-full img-placeholder flex items-center justify-center fog-gradient">
         <span class="material-symbols-outlined text-6xl text-outline-variant">image</span>
       </div>
     </div>
 
-    <!-- Article Content -->
+    
     <div class="max-w-[720px] mx-auto mb-[100px]">
       <p class="font-body text-[19px] leading-[1.7] text-on-surface mb-8">
         The best design systems are the ones nobody talks about. They don't announce themselves with bold brand colors or clever component names. They simply exist — quietly governing the visual language of a product so naturally that users never suspect their presence.
@@ -369,7 +369,7 @@ tailwind.config = {
       </p>
     </div>
 
-    <!-- Author Bio -->
+    
     <div class="max-w-[720px] mx-auto flex items-start gap-5 p-6 rounded-2xl glass-card mb-[100px]">
       <div class="w-14 h-14 rounded-full glass flex-shrink-0 flex items-center justify-center">
         <span class="material-symbols-outlined text-xl text-outline">person</span>
@@ -382,7 +382,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Related Posts -->
+    
     <div class="max-w-[1280px] mx-auto">
       <h2 class="font-h3 text-h3 text-primary mb-10">Continue reading</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -423,14 +423,14 @@ tailwind.config = {
 </section>
 
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- SCREEN 3: CATEGORIES -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+
+
+
 <section id="category" class="screen py-20 border-t border-outline-variant/40">
 
   <div class="max-w-[1280px] mx-auto px-6 md:px-10">
 
-    <!-- Header -->
+    
     <div class="mb-[60px] relative">
       <div class="float-tilt float-delay absolute -top-2 right-20 hidden lg:block">
         <div class="glass rounded-full w-10 h-10 flex items-center justify-center">
@@ -441,7 +441,7 @@ tailwind.config = {
       <p class="font-body text-body-lg text-on-surface-variant max-w-[480px]">Browse essays by topic. Every piece is a deep dive.</p>
     </div>
 
-    <!-- Filter Chips -->
+    
     <div class="flex flex-wrap gap-3 mb-12">
       <button class="bg-primary text-on-primary px-5 py-2 glass-pill text-[13px] font-medium transition-all">All</button>
       <button class="glass glass-pill px-5 py-2 text-[13px] font-medium text-on-surface-variant hover:text-primary transition-all">Design</button>
@@ -452,7 +452,7 @@ tailwind.config = {
       <button class="glass glass-pill px-5 py-2 text-[13px] font-medium text-on-surface-variant hover:text-primary transition-all">AI</button>
     </div>
 
-    <!-- Category Grid -->
+    
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-[120px]">
       <a href="#post" class="group glass-card rounded-2xl p-4">
         <div class="w-full aspect-[16/10] rounded-xl overflow-hidden mb-5">
@@ -504,14 +504,14 @@ tailwind.config = {
 </section>
 
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- SCREEN 4: ABOUT -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+
+
+
 <section id="about" class="screen py-20 border-t border-outline-variant/40">
 
   <div class="max-w-[1280px] mx-auto px-6 md:px-10">
 
-    <!-- About Hero -->
+    
     <div class="max-w-[780px] mb-[120px] relative">
       <div class="float absolute -top-4 -right-4 hidden lg:block">
         <div class="glass rounded-full w-10 h-10 flex items-center justify-center">
@@ -525,7 +525,7 @@ tailwind.config = {
       </p>
     </div>
 
-    <!-- Stats -->
+    
     <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-[120px] border-y border-outline-variant/30 py-[60px]">
       <div class="text-center glass-stat rounded-2xl py-6 px-4">
         <span class="font-h2 text-[48px] text-primary block mb-1">42</span>
@@ -545,11 +545,11 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Writers -->
+    
     <div class="mb-[120px]">
       <h2 class="font-h3 text-h3 text-primary mb-10">Writers</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <!-- Writer 1 -->
+        
         <div class="group glass-card rounded-2xl p-4">
           <div class="w-full aspect-[4/3] rounded-xl overflow-hidden mb-5">
             <div class="w-full h-full img-placeholder flex items-center justify-center fog-gradient group-hover:scale-[1.03] transition-transform duration-500">
@@ -560,7 +560,7 @@ tailwind.config = {
           <p class="font-body text-[14px] text-on-surface-variant mb-2">Design Engineer</p>
           <p class="font-body text-[14px] text-outline leading-relaxed">Writes about systems thinking, interface craft, and the discipline of invisible design.</p>
         </div>
-        <!-- Writer 2 -->
+        
         <div class="group glass-card rounded-2xl p-4">
           <div class="w-full aspect-[4/3] rounded-xl overflow-hidden mb-5">
             <div class="w-full h-full img-placeholder flex items-center justify-center fog-gradient group-hover:scale-[1.03] transition-transform duration-500">
@@ -571,7 +571,7 @@ tailwind.config = {
           <p class="font-body text-[14px] text-on-surface-variant mb-2">Staff Engineer</p>
           <p class="font-body text-[14px] text-outline leading-relaxed">Distributed systems, performance engineering, and the beauty of well-tuned architectures.</p>
         </div>
-        <!-- Writer 3 -->
+        
         <div class="group glass-card rounded-2xl p-4">
           <div class="w-full aspect-[4/3] rounded-xl overflow-hidden mb-5">
             <div class="w-full h-full img-placeholder flex items-center justify-center fog-gradient group-hover:scale-[1.03] transition-transform duration-500">
@@ -585,7 +585,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Philosophy / Timeline (repurposed from asset timeline section) -->
+    
     <div class="max-w-[1440px] mx-auto mb-[120px]">
       <div class="flex flex-row items-start border-t border-outline-variant/30 pt-16">
         <div class="w-[240px] flex-shrink-0 hidden md:block">
@@ -617,9 +617,9 @@ tailwind.config = {
 </section>
 
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- FOOTER -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+
+
+
 <footer class="w-full border-t border-outline-variant/30 bg-white/40 backdrop-blur-xl mt-auto">
   <div class="max-w-[1240px] mx-auto px-8 py-20 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-12">
     <div class="col-span-2 flex flex-col gap-6">
@@ -656,7 +656,6 @@ tailwind.config = {
 
 
 <script>
-  // Scroll-spy: highlight active nav link
   (function () {
     var links = Array.prototype.slice.call(document.querySelectorAll('[data-nav]'));
     var map = {};

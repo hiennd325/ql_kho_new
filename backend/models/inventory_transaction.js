@@ -1,13 +1,8 @@
-// Module này quản lý các giao dịch tồn kho trong hệ thống quản lý kho hàng.
-// Nó cung cấp các chức năng để tạo, truy vấn và quản lý các giao dịch như nhập, xuất, chuyển kho.
+const sqlite3 = require('sqlite3').verbose();
+const path = require('path');
+const dotenv = require('dotenv');
+dotenv.config();
 
-// Import các thư viện cần thiết
-const sqlite3 = require('sqlite3').verbose(); // Sử dụng SQLite3 để quản lý cơ sở dữ liệu
-const path = require('path'); // Để xử lý đường dẫn file
-const dotenv = require('dotenv'); // Để tải biến môi trường từ file .env
-dotenv.config(); // Khởi tạo biến môi trường
-
-// Kết nối đến cơ sở dữ liệu SQLite
 const db = new sqlite3.Database(path.join(__dirname, '../database.db'), (err) => {
     if (err) {
         console.error('Could not connect to database:', err.message);
@@ -27,11 +22,9 @@ const db = new sqlite3.Database(path.join(__dirname, '../database.db'), (err) =>
 // Trả về: Đối tượng chứa reference_id của giao dịch vừa tạo
 const createTransaction = async (reference_id, productId, warehouseId, quantity, type, supplier_id = null, customer_name = null, notes = null) => {
     try {
-        // Tự động tạo reference_id nếu không được cung cấp
         const final_reference_id = reference_id || `TXN${Date.now()}${Math.floor(Math.random() * 1000)}`;
 
         const result = await new Promise((resolve, reject) => {
-            // Chèn giao dịch mới vào bảng inventory_transactions
             db.run('INSERT INTO inventory_transactions (reference_id, product_id, warehouse_id, quantity, type, supplier_id, customer_name, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
             [final_reference_id, productId, warehouseId, quantity, type, supplier_id, customer_name, notes], function(err) {
                 if (err) {
@@ -52,14 +45,12 @@ const createTransaction = async (reference_id, productId, warehouseId, quantity,
 // Trả về danh sách giao dịch với thông tin sản phẩm và kho, bao gồm giá trị giao dịch
 const getTransactions = async (productId = null, warehouseId = null) => {
     try {
-        // Xây dựng truy vấn SQL với JOIN để lấy thông tin sản phẩm và kho
         let query = `SELECT it.reference_id, it.product_id, it.warehouse_id, it.quantity, it.type, it.transaction_date, p.name as product_name, w.name as warehouse_name, p.price
         FROM inventory_transactions it
         JOIN products p ON it.product_id = p.custom_id
         JOIN warehouses w ON it.warehouse_id = w.custom_id`;
 
         let params = [];
-        // Thêm điều kiện WHERE nếu có bộ lọc
         if (productId || warehouseId) {
             query += ' WHERE ';
             const conditions = [];
@@ -77,7 +68,6 @@ const getTransactions = async (productId = null, warehouseId = null) => {
             db.all(query, params, (err, rows) => {
                 if (err) reject(err);
                 else {
-                    // Tính toán giá trị cho từng giao dịch (giá * số lượng)
                     const transactionsWithValues = rows.map(transaction => ({
                         ...transaction,
                         value: transaction.price ? transaction.price * transaction.quantity : 0
@@ -133,10 +123,8 @@ const getTransactionById = async (reference_id) => {
 // Trả về: Đối tượng chứa danh sách giao dịch, tổng số, tổng trang, trang hiện tại
 const getTransactionsPaginated = async (page = 1, limit = 10, type = null, warehouseId = null, startDate = null, endDate = null, search = null) => {
     try {
-        // Tính offset cho phân trang
         const offset = (page - 1) * limit;
 
-        // Xây dựng mệnh đề WHERE động dựa trên các bộ lọc
         let whereClause = '';
         const whereParams = [];
 
@@ -164,7 +152,6 @@ const getTransactionsPaginated = async (page = 1, limit = 10, type = null, wareh
             }
 
             if (search) {
-                // Tìm kiếm trong reference_id, tên sản phẩm, tên kho
                 conditions.push('(it.reference_id LIKE ? OR p.name LIKE ? OR w.name LIKE ?)');
                 const searchTerm = `%${search}%`;
                 whereParams.push(searchTerm, searchTerm, searchTerm);
@@ -173,7 +160,6 @@ const getTransactionsPaginated = async (page = 1, limit = 10, type = null, wareh
             whereClause = ' WHERE ' + conditions.join(' AND ');
         }
 
-        // Lấy tổng số giao dịch phù hợp với bộ lọc
         const totalCount = await new Promise((resolve, reject) => {
             let countSql = 'SELECT COUNT(*) as count FROM inventory_transactions it JOIN products p ON it.product_id = p.custom_id JOIN warehouses w ON it.warehouse_id = w.custom_id';
             if (whereClause) {
@@ -185,16 +171,13 @@ const getTransactionsPaginated = async (page = 1, limit = 10, type = null, wareh
             });
         });
 
-        // Tính tổng số trang
         const totalPages = Math.ceil(totalCount / limit);
 
-        // Lấy danh sách giao dịch với phân trang
         const transactions = await new Promise((resolve, reject) => {
             let sql = `SELECT it.reference_id, it.product_id, it.warehouse_id, it.quantity, it.type, it.transaction_date, p.name as product_name, w.name as warehouse_name, p.price FROM inventory_transactions it JOIN products p ON it.product_id = p.custom_id JOIN warehouses w ON it.warehouse_id = w.custom_id`;
             if (whereClause) {
                 sql += whereClause;
             }
-            // Sắp xếp theo ngày giao dịch giảm dần, giới hạn kết quả
             sql += ' ORDER BY it.transaction_date DESC LIMIT ? OFFSET ?';
             const params = [...whereParams, limit, offset];
 
@@ -203,7 +186,6 @@ const getTransactionsPaginated = async (page = 1, limit = 10, type = null, wareh
                      console.error('DB Error:', err);
                      reject(err);
                   } else {
-                      // Tính toán giá trị cho từng giao dịch (đảm bảo price là số thực)
                       const transactionsWithValues = rows.map(transaction => ({
                           ...transaction,
                           value: transaction.price ? parseFloat(transaction.price) * transaction.quantity : 0
@@ -213,7 +195,6 @@ const getTransactionsPaginated = async (page = 1, limit = 10, type = null, wareh
              });
         });
 
-        // Trả về kết quả phân trang
         return {
             transactions,
             totalCount,
@@ -225,11 +206,10 @@ const getTransactionsPaginated = async (page = 1, limit = 10, type = null, wareh
     }
 };
 
-// Xuất các hàm để sử dụng trong các module khác
 module.exports = {
-    createTransaction, // Hàm tạo giao dịch mới
-    getTransactions, // Hàm lấy danh sách giao dịch với bộ lọc
-    getTransactionById, // Hàm lấy giao dịch theo ID
-    getTransactionByReferenceId, // Hàm lấy giao dịch theo mã tham chiếu
-    getTransactionsPaginated // Hàm lấy giao dịch phân trang với bộ lọc
+    createTransaction,
+    getTransactions,
+    getTransactionById,
+    getTransactionByReferenceId,
+    getTransactionsPaginated
 };

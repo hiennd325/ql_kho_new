@@ -37,7 +37,6 @@ const Modal = ({ isOpen, onClose, title, children, maxWidth = 'md' }) => {
             onClick={onClose}
             className="fixed inset-0 bg-black/60 backdrop-blur-md"
           />
-          {/* Ambient orange aura behind modal */}
           <div className="fixed inset-0 m-auto w-72 h-72 bg-[#000000]/20 rounded-full blur-[100px] pointer-events-none" />
 
           <motion.div
