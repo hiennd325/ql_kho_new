@@ -30,10 +30,9 @@ const StatCard = ({ label, value, icon: Icon, color = 'primary', trend, detail, 
         animate={{
           opacity: 1,
           y: 0,
-          flex: isExpanded ? 2 : 1
         }}
         onClick={onExpand}
-        className={`p-6 rounded-[24px] border shadow-xl flex items-center justify-between gap-6 transition-all group relative overflow-hidden min-w-0 cursor-pointer backdrop-blur-2xl ${
+        className={`p-4 sm:p-5 lg:p-6 rounded-[24px] border shadow-xl flex items-center justify-between gap-3 sm:gap-4 lg:gap-6 transition-all group relative overflow-hidden min-w-0 cursor-pointer backdrop-blur-2xl ${
           isDarkMode
           ? `bg-slate-950/40 ${isExpanded ? 'border-[#000000]/40' : 'border-white/5'} shadow-black/40`
           : `bg-white/40 ${isExpanded ? 'border-[#000000]/30' : 'border-white/50'} shadow-slate-200/30`
@@ -42,23 +41,23 @@ const StatCard = ({ label, value, icon: Icon, color = 'primary', trend, detail, 
         {/* Animated Background Glow */}
         <div className={`absolute -right-4 -top-4 w-32 h-32 blur-3xl transition-opacity duration-500 ${isExpanded ? 'opacity-40' : 'opacity-0'} ${glowColors[color]}`}></div>
 
-        <div className="flex items-center gap-5 relative z-10 min-w-0 flex-1">
-          <div className={`p-4 rounded-2xl shadow-inner flex-shrink-0 ${colors[color]}`}>
-            <Icon size={24} strokeWidth={2.5} />
+        <div className="flex items-center gap-3 sm:gap-4 lg:gap-5 relative z-10 min-w-0 flex-1">
+          <div className={`p-3 sm:p-3.5 lg:p-4 rounded-2xl shadow-inner shrink-0 ${colors[color]}`}>
+            <Icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.5} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] text-slate-400 font-black uppercase tracking-[0.2em] mb-1 truncate">{label}</p>
+            <p className="text-[10px] sm:text-[11px] text-slate-400 font-black uppercase tracking-[0.15em] mb-1 truncate">{label}</p>
             <div className="flex flex-col min-w-0">
               <h3
-                title={value}
-                className={`text-xl xl:text-2xl 2xl:text-3xl font-black tracking-tighter tabular-nums leading-none ${
+                title={String(value)}
+                className={`text-lg sm:text-xl xl:text-2xl font-black tracking-tight tabular-nums leading-tight ${
                   isDarkMode ? 'text-white' : 'text-slate-900'
-                } overflow-hidden text-ellipsis whitespace-nowrap group-hover:whitespace-normal group-hover:overflow-visible group-hover:text-clip group-hover:break-all ${isExpanded ? 'overflow-visible whitespace-nowrap' : ''}`}
+                } truncate`}
               >
                 {value}
               </h3>
               {detail && (
-                <span className={`text-[10px] text-slate-505 font-bold uppercase tracking-tight mt-1 opacity-70 italic truncate ${isExpanded ? 'whitespace-normal' : ''}`}>
+                <span className={`text-[10px] text-slate-500 font-bold uppercase tracking-tight mt-0.5 opacity-70 italic truncate`}>
                   {detail}
                 </span>
               )}
@@ -67,12 +66,12 @@ const StatCard = ({ label, value, icon: Icon, color = 'primary', trend, detail, 
         </div>
 
         {trend && (
-          <div className={`flex-shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-black shadow-sm transition-all ${isExpanded ? 'scale-110' : ''} ${
+          <div className={`shrink-0 flex items-center gap-0.5 sm:gap-1 px-2 sm:px-2.5 lg:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-black shadow-sm transition-all ${isExpanded ? 'scale-105' : ''} ${
             trend.startsWith('+')
             ? (isDarkMode ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border border-emerald-100')
             : (isDarkMode ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : 'bg-rose-50 text-rose-600 border border-rose-100')
           }`}>
-            {trend.startsWith('+') ? <ArrowUpRight size={14} strokeWidth={3} /> : <ArrowDownRight size={14} strokeWidth={3} />}
+            {trend.startsWith('+') ? <ArrowUpRight size={13} strokeWidth={3} /> : <ArrowDownRight size={13} strokeWidth={3} />}
             {trend}
           </div>
         )}

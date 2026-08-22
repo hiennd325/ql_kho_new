@@ -180,70 +180,60 @@ const DashboardPage = () => {
         </div>
       </div>
 
+      {/* Stat Cards - responsive grid: 1 col on mobile, 2 cols on tablet/small desktop, 4 cols on wide desktop */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
+        <StatCard
+          label="Sản phẩm"
+          value={stats.totalProducts}
+          icon={Package}
+          color="blue"
+          trend="+2.4%"
+          detail="Trong kho"
+          compact={true}
+          isExpanded={expandedCard === 'products'}
+          onExpand={() => setExpandedCard(expandedCard === 'products' ? null : 'products')}
+        />
+        <StatCard
+          label="Nhập kho"
+          value={stats.monthlyImports}
+          icon={TrendingUp}
+          color="emerald"
+          trend="+12.5%"
+          detail="Tháng này"
+          compact={true}
+          isExpanded={expandedCard === 'imports'}
+          onExpand={() => setExpandedCard(expandedCard === 'imports' ? null : 'imports')}
+        />
+        <StatCard
+          label="Xuất kho"
+          value={stats.monthlyExports}
+          icon={TrendingDown}
+          color="rose"
+          trend="-8.2%"
+          detail="Tháng này"
+          compact={true}
+          isExpanded={expandedCard === 'exports'}
+          onExpand={() => setExpandedCard(expandedCard === 'exports' ? null : 'exports')}
+        />
+        <StatCard
+          label="Giá trị"
+          value={formatCurrency(stats.totalValue)}
+          icon={DollarSign}
+          color="amber"
+          trend="+0.5%"
+          detail="Định giá"
+          compact={true}
+          isExpanded={expandedCard === 'value'}
+          onExpand={() => setExpandedCard(expandedCard === 'value' ? null : 'value')}
+        />
+      </div>
+
       {/* Bento Grid Layout */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
-        
-        {/* Stat Cards - spans 3 columns each on desktop */}
-        <div className="col-span-1 md:col-span-1 lg:col-span-3">
-          <StatCard
-            label="Sản phẩm"
-            value={stats.totalProducts}
-            icon={Package}
-            color="blue"
-            trend="+2.4%"
-            detail="Trong kho"
-            compact={true}
-            isExpanded={expandedCard === 'products'}
-            onExpand={() => setExpandedCard(expandedCard === 'products' ? null : 'products')}
-          />
-        </div>
-
-        <div className="col-span-1 md:col-span-1 lg:col-span-3">
-          <StatCard
-            label="Nhập kho"
-            value={stats.monthlyImports}
-            icon={TrendingUp}
-            color="emerald"
-            trend="+12.5%"
-            detail="Tháng này"
-            compact={true}
-            isExpanded={expandedCard === 'imports'}
-            onExpand={() => setExpandedCard(expandedCard === 'imports' ? null : 'imports')}
-          />
-        </div>
-
-        <div className="col-span-1 md:col-span-1 lg:col-span-3">
-          <StatCard
-            label="Xuất kho"
-            value={stats.monthlyExports}
-            icon={TrendingDown}
-            color="rose"
-            trend="-8.2%"
-            detail="Tháng này"
-            compact={true}
-            isExpanded={expandedCard === 'exports'}
-            onExpand={() => setExpandedCard(expandedCard === 'exports' ? null : 'exports')}
-          />
-        </div>
-
-        <div className="col-span-1 md:col-span-1 lg:col-span-3">
-          <StatCard
-            label="Giá trị"
-            value={formatCurrency(stats.totalValue)}
-            icon={DollarSign}
-            color="amber"
-            trend="+0.5%"
-            detail="Định giá"
-            compact={true}
-            isExpanded={expandedCard === 'value'}
-            onExpand={() => setExpandedCard(expandedCard === 'value' ? null : 'value')}
-          />
-        </div>
-
-        {/* Main Chart Section - spans 8 cols on desktop, 2 cols on tablet */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Main Chart Section - spans 8 cols on desktop */}
         <motion.div 
           variants={item} 
-          className={`col-span-1 md:col-span-2 lg:col-span-8 p-4 sm:p-6 rounded-[28px] border shadow-xl backdrop-blur-xl transition-all duration-300 hover:border-[#000000]/20 ${
+          className={`col-span-1 lg:col-span-8 min-w-0 p-4 sm:p-6 rounded-[28px] border shadow-xl backdrop-blur-xl transition-all duration-300 hover:border-[#000000]/20 ${
             isDarkMode ? 'bg-slate-950/40 border-white/5 shadow-black/40' : 'bg-white/40 border-white/50 shadow-slate-200/30'
           }`}
         >
@@ -308,45 +298,45 @@ const DashboardPage = () => {
           </div>
         </motion.div>
 
-        {/* System Health Status - spans 4 cols on desktop, 1 col on tablet */}
+        {/* System Health Status - spans 4 cols on desktop */}
         <motion.div 
           variants={item} 
-          className={`col-span-1 md:col-span-1 lg:col-span-4 p-6 rounded-[28px] border shadow-xl flex flex-col justify-between backdrop-blur-xl transition-all duration-300 hover:border-[#000000]/20 ${
+          className={`col-span-1 lg:col-span-4 min-w-0 p-4 sm:p-6 rounded-[28px] border shadow-xl flex flex-col justify-between backdrop-blur-xl transition-all duration-300 hover:border-[#000000]/20 ${
             isDarkMode ? 'bg-slate-950/40 border-white/5 shadow-black/40' : 'bg-white/40 border-white/50 shadow-slate-200/30'
           }`}
         >
-          <div className="flex justify-between items-start mb-6">
+          <div className="flex justify-between items-start mb-6 gap-2">
             <h3 className={`font-black flex items-center gap-2 text-sm sm:text-base ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-              <Activity size={18} className="text-[#000000]" />
-              Vận hành hệ thống
+              <Activity size={18} className="text-[#000000] shrink-0" />
+              <span>Vận hành hệ thống</span>
             </h3>
             {getHealthBadge(alerts.systemHealth)}
           </div>
 
-          <div className="space-y-4 flex-1">
+          <div className="space-y-3 flex-1">
             {alerts.systemDetails.map((detail, idx) => (
-              <div key={idx} className={`flex items-center justify-between p-3 rounded-2xl border group transition-all duration-300 ${isDarkMode ? 'bg-slate-900/40 border-white/5 hover:border-[#000000]/20' : 'bg-slate-50 border-slate-100 hover:border-[#000000]/20'}`}>
-                <div className="flex items-center gap-3">
-                  <div className="w-1.5 h-1.5 bg-[#000000]/80 rounded-full shadow-[0_0_8px_rgba(255,94,58,0.5)]"></div>
-                  <span className={`text-xs font-bold tracking-tight ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>{detail.split(':')[0]}</span>
+              <div key={idx} className={`flex items-center justify-between p-3 rounded-2xl border group transition-all duration-300 gap-2 ${isDarkMode ? 'bg-slate-900/40 border-white/5 hover:border-[#000000]/20' : 'bg-slate-50 border-slate-100 hover:border-[#000000]/20'}`}>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-1.5 h-1.5 bg-[#000000]/80 rounded-full shadow-[0_0_8px_rgba(255,94,58,0.5)] shrink-0"></div>
+                  <span className={`text-xs font-bold tracking-tight truncate ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>{detail.split(':')[0]}</span>
                 </div>
-                <span className={`text-[10px] font-black px-2 py-1 rounded-lg border uppercase ${isDarkMode ? 'text-white bg-slate-900 border-white/5' : 'text-slate-900 bg-white border border-slate-200/50 shadow-md'}`}>{detail.split(':')[1] || 'Active'}</span>
+                <span className={`text-[10px] font-black px-2 py-1 rounded-lg border uppercase shrink-0 ${isDarkMode ? 'text-white bg-slate-900 border-white/5' : 'text-slate-900 bg-white border border-slate-200/50 shadow-md'}`}>{detail.split(':')[1] || 'Active'}</span>
               </div>
             ))}
           </div>
         </motion.div>
 
-        {/* Recent Activity Table Section - spans 8 cols on desktop, 2 cols on tablet */}
+        {/* Recent Activity Table Section - spans 8 cols on desktop */}
         <motion.div 
           variants={item} 
-          className={`col-span-1 md:col-span-2 lg:col-span-8 rounded-[28px] border shadow-xl overflow-hidden backdrop-blur-xl transition-all duration-300 hover:border-[#000000]/20 ${
+          className={`col-span-1 lg:col-span-8 min-w-0 rounded-[28px] border shadow-xl overflow-hidden backdrop-blur-xl transition-all duration-300 hover:border-[#000000]/20 ${
             isDarkMode ? 'bg-slate-950/40 border-white/5 shadow-black/40' : 'bg-white/40 border-white/50 shadow-slate-200/30'
           }`}
         >
-          <div className={`p-6 border-b flex flex-col md:flex-row justify-between items-start md:items-center gap-4 ${isDarkMode ? 'border-white/5' : 'border-slate-100'}`}>
+          <div className={`p-4 sm:p-6 border-b flex flex-col md:flex-row justify-between items-start md:items-center gap-4 ${isDarkMode ? 'border-white/5' : 'border-slate-100'}`}>
             <h3 className={`font-black flex items-center gap-3 text-sm sm:text-base tracking-tighter uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-              <div className={`p-2 rounded-xl ${isDarkMode ? 'bg-[#000000]/10 text-[#ffffff]' : 'bg-[#000000]/10 text-[#000000]'}`}><Clock size={18} strokeWidth={2.5} /></div>
-              Hoạt động gần đây
+              <div className={`p-2 rounded-xl shrink-0 ${isDarkMode ? 'bg-[#000000]/10 text-[#ffffff]' : 'bg-[#000000]/10 text-[#000000]'}`}><Clock size={18} strokeWidth={2.5} /></div>
+              <span>Hoạt động gần đây</span>
             </h3>
           </div>
 
@@ -354,20 +344,20 @@ const DashboardPage = () => {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className={isDarkMode ? 'bg-slate-900/60' : 'bg-slate-50/50'}>
-                  <th className="px-6 py-3 text-[10px] font-black text-slate-450 uppercase tracking-widest">Loại giao dịch</th>
-                  <th className="px-6 py-3 text-[10px] font-black text-slate-450 uppercase tracking-widest">Sản phẩm & Chi tiết</th>
-                  <th className="px-6 py-3 text-[10px] font-black text-slate-455 uppercase tracking-widest text-right">Thời gian</th>
+                  <th className="px-4 sm:px-6 py-3 text-[10px] font-black text-slate-450 uppercase tracking-widest">Loại giao dịch</th>
+                  <th className="px-4 sm:px-6 py-3 text-[10px] font-black text-slate-450 uppercase tracking-widest">Sản phẩm & Chi tiết</th>
+                  <th className="px-4 sm:px-6 py-3 text-[10px] font-black text-slate-455 uppercase tracking-widest text-right">Thời gian</th>
                 </tr>
               </thead>
               <tbody className={`divide-y ${isDarkMode ? 'divide-white/5' : 'divide-slate-50'}`}>
                 {activities.length === 0 ? (
-                  <tr><td colSpan="3" className="py-20 text-center text-slate-350 font-bold text-xs uppercase tracking-widest">Dữ liệu trống</td></tr>
+                  <tr><td colSpan="3" className="py-16 text-center text-slate-350 font-bold text-xs uppercase tracking-widest">Dữ liệu trống</td></tr>
                 ) : (
                   activities.map((activity, idx) => (
                     <tr key={idx} className={`transition-colors group ${isDarkMode ? 'hover:bg-white/[0.03]' : 'hover:bg-slate-50/40'}`}>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center gap-3">
-                          <div className={`p-2 rounded-lg ${
+                      <td className="px-4 sm:px-6 py-3.5 whitespace-nowrap">
+                        <div className="flex items-center gap-2.5">
+                          <div className={`p-2 rounded-lg shrink-0 ${
                             activity.color === 'green' ? (isDarkMode ? 'bg-emerald-950/30 text-emerald-400 border border-emerald-500/10' : 'bg-emerald-50 text-emerald-600 border border-emerald-100') :
                             activity.color === 'red' ? (isDarkMode ? 'bg-rose-950/30 text-rose-400 border border-rose-500/10' : 'bg-rose-50 text-rose-600 border border-rose-100') :
                             (isDarkMode ? 'bg-[#000000]/10 text-[#ffffff]' : 'bg-[#000000]/10 text-[#000000]')
@@ -377,10 +367,10 @@ const DashboardPage = () => {
                           <span className={`text-sm font-black ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{activity.title}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <p className={`text-sm font-bold tracking-tight ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>{activity.description}</p>
+                      <td className="px-4 sm:px-6 py-3.5">
+                        <p className={`text-sm font-bold tracking-tight line-clamp-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>{activity.description}</p>
                       </td>
-                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                      <td className="px-4 sm:px-6 py-3.5 text-right whitespace-nowrap">
                         <span className={`text-[10px] font-black px-2 py-1 rounded-md ${isDarkMode ? 'text-slate-400 bg-slate-900 border border-white/5' : 'text-slate-400 bg-slate-100'}`}>{activity.time}</span>
                       </td>
                     </tr>
@@ -391,16 +381,16 @@ const DashboardPage = () => {
           </div>
         </motion.div>
 
-        {/* Warehouse Capacity & Storage Occupancy Widget - spans 4 cols on desktop, 1 col on tablet */}
+        {/* Warehouse Capacity & Storage Occupancy Widget - spans 4 cols on desktop */}
         <motion.div 
           variants={item} 
-          className={`col-span-1 md:col-span-1 lg:col-span-4 p-6 rounded-[28px] border shadow-xl flex flex-col justify-between backdrop-blur-xl transition-all duration-300 hover:border-[#000000]/20 ${
+          className={`col-span-1 lg:col-span-4 min-w-0 p-4 sm:p-6 rounded-[28px] border shadow-xl flex flex-col justify-between backdrop-blur-xl transition-all duration-300 hover:border-[#000000]/20 ${
             isDarkMode ? 'bg-slate-950/40 border-white/5 shadow-black/40' : 'bg-white/40 border-white/50 shadow-slate-200/30'
           }`}
         >
-          <h3 className={`font-black flex items-center gap-2 text-sm sm:text-base ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-            <Warehouse size={18} className="text-[#000000]" />
-            Sức chứa kho bãi
+          <h3 className={`font-black flex items-center gap-2 text-sm sm:text-base mb-4 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+            <Warehouse size={18} className="text-[#000000] shrink-0" />
+            <span>Sức chứa kho bãi</span>
           </h3>
           
           <div className="space-y-4 my-auto py-2">
@@ -410,9 +400,9 @@ const DashboardPage = () => {
               { name: "Kho Ký Gửi", percent: 28, color: "from-blue-500 to-indigo-400", count: "560 / 2,000 sp" }
             ].map((w, idx) => (
               <div key={idx} className="space-y-1">
-                <div className="flex justify-between text-xs font-bold">
-                  <span className={isDarkMode ? 'text-slate-350' : 'text-slate-700'}>{w.name}</span>
-                  <span className="text-[#000000] font-black">{w.percent}%</span>
+                <div className="flex justify-between text-xs font-bold gap-2">
+                  <span className={`truncate ${isDarkMode ? 'text-slate-350' : 'text-slate-700'}`}>{w.name}</span>
+                  <span className="text-[#000000] font-black shrink-0">{w.percent}%</span>
                 </div>
                 <div className={`w-full h-2.5 rounded-full overflow-hidden p-[2px] ${isDarkMode ? 'bg-slate-900/80 border border-white/5' : 'bg-slate-100 border border-slate-200/50'}`}>
                   <motion.div 

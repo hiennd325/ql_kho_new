@@ -11,23 +11,24 @@ const ConfirmationModal = ({
   message = 'Bạn có chắc chắn muốn thực hiện hành động này?',
   confirmText = 'Xác nhận',
   cancelText = 'Hủy',
-  type = 'danger' // 'danger', 'warning', 'info'
+  type = 'danger', // 'danger', 'warning', 'info'
+  icon = null
 }) => {
   const { isDarkMode } = useTheme();
 
   const typeStyles = {
     danger: {
-      icon: <AlertCircle className="text-rose-500" size={32} />,
+      icon: icon || <AlertCircle className="text-rose-500" size={32} />,
       bg: isDarkMode ? 'bg-rose-900/30' : 'bg-rose-50',
       button: 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/25'
     },
     warning: {
-      icon: <AlertCircle className="text-amber-500" size={32} />,
+      icon: icon || <AlertCircle className="text-amber-500" size={32} />,
       bg: isDarkMode ? 'bg-amber-900/30' : 'bg-amber-50',
       button: 'bg-amber-600 hover:bg-amber-700 shadow-amber-600/25'
     },
     info: {
-      icon: <AlertCircle className="text-[#000000]" size={32} />,
+      icon: icon || <AlertCircle className="text-[#000000]" size={32} />,
       bg: isDarkMode ? 'bg-[#000000]/15' : 'bg-[#000000]/10',
       button: 'bg-gradient-to-r from-[#000000] to-[#000000] hover:scale-105 shadow-[#000000]/25'
     }
@@ -38,22 +39,23 @@ const ConfirmationModal = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-[60] p-4">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 min-h-screen overflow-y-auto">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/60 backdrop-blur-md"
+            className="fixed inset-0 bg-black/60 backdrop-blur-md"
           />
-          <div className="absolute w-64 h-64 bg-[#000000]/20 rounded-full blur-[100px] pointer-events-none" />
+          <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-[#000000]/20 rounded-full blur-[100px] pointer-events-none" />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 16 }}
+            initial={{ opacity: 0, scale: 0.92, y: 0 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: 16 }}
-            className={`relative rounded-[32px] shadow-2xl w-full max-w-sm overflow-hidden border backdrop-blur-xl transition-all ${
-              isDarkMode ? 'bg-slate-900/90 border-white/10 shadow-[#000000]/5' : 'bg-white/95 border-slate-200/80'
+            exit={{ opacity: 0, scale: 0.92, y: 0 }}
+            transition={{ type: "spring", damping: 25, stiffness: 350 }}
+            className={`relative z-10 rounded-[32px] shadow-2xl w-full max-w-sm overflow-hidden border backdrop-blur-xl transition-all my-auto ${
+              isDarkMode ? 'bg-slate-900/90 border-white/10 shadow-[#000000]/5' : 'bg-white/95 border-slate-200/80 shadow-2xl'
             }`}
           >
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#000000] to-transparent opacity-60" />

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import ConfirmationModal from '../components/ui/ConfirmationModal';
 
 const MainLayout = ({ children }) => {
   const { user, logout } = useAuth();
@@ -24,6 +25,7 @@ const MainLayout = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = React.useState(false);
   const [isScrolled, setIsScrolled] = React.useState(false);
 
   React.useEffect(() => {
@@ -82,35 +84,35 @@ const MainLayout = ({ children }) => {
         <div className={`flex items-center justify-between px-4 sm:px-6 lg:px-8 transition-all duration-500 ${isScrolled ? 'h-16' : 'h-20'}`}>
           
           {/* Logo & Mobile Menu Toggle */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:scale-105 active:scale-95 transition-transform"
+              className="xl:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:scale-105 active:scale-95 transition-transform"
             >
               <Menu size={20} />
             </button>
 
-            <Link to="/dashboard" className="flex items-center gap-3">
-              <div className="bg-gradient-to-br from-[#000000] to-[#000000] p-2.5 rounded-xl shadow-lg shadow-[#000000]/20">
+            <Link to="/dashboard" className="flex items-center gap-2.5 sm:gap-3">
+              <div className="bg-gradient-to-br from-[#000000] to-[#000000] p-2 sm:p-2.5 rounded-xl shadow-lg shadow-[#000000]/20 shrink-0">
                 <Package size={20} className="text-white" strokeWidth={2.5} />
               </div>
-              <span className={`font-black text-xl tracking-tighter whitespace-nowrap hidden sm:block ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+              <span className={`font-black text-lg sm:text-xl tracking-tighter whitespace-nowrap hidden xs:block ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                 QL KHO <span className="text-[#000000]">PRO</span>
               </span>
             </Link>
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1.5 flex-1 justify-center px-4">
+          <nav className="hidden xl:flex items-center gap-1 2xl:gap-1.5 flex-1 justify-center px-2">
             {navItems.map((item) => {
               const isActive = location.pathname === item.path;
               return (
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`group relative flex items-center px-4 py-2.5 rounded-xl transition-all duration-300 ${
+                  className={`group relative flex items-center px-3 2xl:px-4 py-2 2xl:py-2.5 rounded-xl transition-all duration-300 ${
                     isActive
-                    ? 'bg-gradient-to-r from-[#000000] to-[#000000] text-white shadow-lg shadow-[#000000]/25 scale-[1.03]'
+                    ? 'bg-gradient-to-r from-[#000000] to-[#000000] text-white shadow-lg shadow-[#000000]/25 scale-[1.02]'
                     : isDarkMode
                       ? 'text-slate-450 hover:bg-white/5 hover:text-white'
                       : 'text-slate-600 hover:bg-black/5 hover:text-slate-900'
@@ -119,7 +121,7 @@ const MainLayout = ({ children }) => {
                   <div className={`${isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#000000] transition-colors duration-305'}`}>
                     {item.icon}
                   </div>
-                  <span className="ml-2.5 font-bold tracking-tight text-sm whitespace-nowrap">
+                  <span className="ml-2 2xl:ml-2.5 font-bold tracking-tight text-xs 2xl:text-sm whitespace-nowrap">
                     {item.name}
                   </span>
                 </Link>
@@ -128,28 +130,28 @@ const MainLayout = ({ children }) => {
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <button
               onClick={toggleTheme}
-              className={`p-2.5 rounded-xl transition-all duration-300 hover:scale-105 active:scale-95 ${isDarkMode ? 'bg-slate-800 text-yellow-400 hover:bg-slate-700' : 'bg-[#000000]/10 text-[#000000] hover:bg-[#000000]/20'}`}
+              className={`p-2 sm:p-2.5 rounded-xl transition-all duration-300 hover:scale-105 active:scale-95 ${isDarkMode ? 'bg-slate-800 text-yellow-400 hover:bg-slate-700' : 'bg-[#000000]/10 text-[#000000] hover:bg-[#000000]/20'}`}
               title={isDarkMode ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối"}
             >
               {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
             </button>
 
-            <div className="hidden sm:flex items-center gap-3 group">
+            <div className="hidden md:flex items-center gap-2.5 sm:gap-3 group">
               <div className="text-right">
                 <p className={`text-sm font-black leading-none group-hover:text-[#000000] transition-colors ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{user?.username}</p>
                 <p className={`text-[10px] mt-1 font-black uppercase tracking-tighter px-1.5 py-0.5 rounded inline-block ${isDarkMode ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-400'}`}>{user?.role}</p>
               </div>
-              <div className="w-10 h-10 bg-gradient-to-br from-[#000000] to-[#000000] rounded-xl flex items-center justify-center text-white font-black shadow-md ring-2 ring-white/50">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-[#000000] to-[#000000] rounded-xl flex items-center justify-center text-white font-black shadow-md ring-2 ring-white/50 text-sm sm:text-base">
                 {user?.username?.[0].toUpperCase()}
               </div>
             </div>
 
             <button
-              onClick={handleLogout}
-              className={`p-2.5 rounded-xl transition-all hover:scale-105 active:scale-95 ${isDarkMode ? 'text-slate-400 hover:bg-rose-900/30 hover:text-rose-450' : 'text-slate-550 hover:bg-rose-50 hover:text-rose-600'}`}
+              onClick={() => setIsLogoutModalOpen(true)}
+              className={`p-2 sm:p-2.5 rounded-xl transition-all hover:scale-105 active:scale-95 ${isDarkMode ? 'text-slate-400 hover:bg-rose-900/30 hover:text-rose-450' : 'text-slate-550 hover:bg-rose-50 hover:text-rose-600'}`}
               title="Đăng xuất"
             >
               <LogOut size={18} />
@@ -168,14 +170,14 @@ const MainLayout = ({ children }) => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeMobileMenu}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 xl:hidden"
             />
             <motion.aside
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className={`fixed top-0 left-0 h-screen w-72 z-50 flex flex-col shadow-2xl backdrop-blur-2xl ${
+              className={`fixed top-0 left-0 h-screen w-72 z-50 flex flex-col shadow-2xl backdrop-blur-2xl xl:hidden ${
                 isDarkMode 
                   ? 'bg-slate-950/70 border-r border-white/5' 
                   : 'bg-white/70 border-r border-slate-200/50'
@@ -224,6 +226,19 @@ const MainLayout = ({ children }) => {
                   );
                 })}
               </nav>
+
+              <div className={`p-4 border-t ${isDarkMode ? 'border-white/5' : 'border-slate-100'}`}>
+                <button
+                  onClick={() => {
+                    closeMobileMenu();
+                    setIsLogoutModalOpen(true);
+                  }}
+                  className="flex items-center w-full px-4 py-3 rounded-xl transition-all text-rose-500 hover:bg-rose-500/10 font-bold"
+                >
+                  <LogOut size={18} className="mr-3" />
+                  <span>Đăng xuất</span>
+                </button>
+              </div>
             </motion.aside>
           </>
         )}
@@ -259,6 +274,18 @@ const MainLayout = ({ children }) => {
           </AnimatePresence>
         </div>
       </main>
+
+      {/* Confirmation Modal for Logout */}
+      <ConfirmationModal
+        isOpen={isLogoutModalOpen}
+        onClose={() => setIsLogoutModalOpen(false)}
+        onConfirm={handleLogout}
+        title="Xác nhận đăng xuất"
+        message="Bạn có chắc chắn muốn đăng xuất khỏi hệ thống không?"
+        confirmText="Đăng xuất"
+        cancelText="Hủy"
+        type="danger"
+      />
 
     </div>
   );
