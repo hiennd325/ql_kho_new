@@ -87,11 +87,11 @@ router.post('/', authenticateToken, async (req, res) => {
         const { from_warehouse_id, to_warehouse_id, items, notes } = req.body;
 
         if (!from_warehouse_id || !to_warehouse_id || !items || !Array.isArray(items) || items.length === 0) {
-            return res.status(400).json({ error: 'Missing required fields or empty items list' });
+            return res.status(400).json({ error: 'Vui lòng điền đầy đủ kho xuất, kho nhập và chọn ít nhất một sản phẩm' });
         }
 
         if (from_warehouse_id === to_warehouse_id) {
-            return res.status(400).json({ error: 'From and to warehouses cannot be the same' });
+            return res.status(400).json({ error: 'Kho xuất và kho nhập không được trùng nhau' });
         }
 
         const transferData = {
@@ -106,15 +106,10 @@ router.post('/', authenticateToken, async (req, res) => {
         };
 
         const result = await createTransfer(transferData);
-        res.status(201).json({ message: 'Transfer created successfully', transfer: result });
+        res.status(201).json({ message: 'Tạo phiếu điều chuyển thành công', transfer: result });
     } catch (error) {
         console.error('Error creating transfer:', error);
-        if (error.message === 'Quantity must be greater than 0' || 
-            error.message === 'From warehouse does not exist' || 
-            error.message === 'To warehouse does not exist') {
-            return res.status(400).json({ error: error.message });
-        }
-        res.status(500).json({ error: 'Internal server error' });
+        res.status(400).json({ error: error.message || 'Lỗi tạo phiếu điều chuyển' });
     }
 });
 
@@ -131,18 +126,18 @@ router.put('/:id/status', authenticateToken, async (req, res) => {
         const validStatuses = ['pending', 'in_progress', 'completed', 'cancelled'];
 
         if (!validStatuses.includes(status)) {
-            return res.status(400).json({ error: 'Invalid status' });
+            return res.status(400).json({ error: 'Trạng thái không hợp lệ' });
         }
 
         const result = await updateTransferStatus(req.params.id, status);
         if (result.changes === 0) {
-            return res.status(404).json({ error: 'Transfer not found' });
+            return res.status(404).json({ error: 'Không tìm thấy phiếu điều chuyển' });
         }
 
-        res.json({ message: 'Transfer status updated successfully' });
+        res.json({ message: 'Cập nhật trạng thái phiếu điều chuyển thành công' });
     } catch (error) {
         console.error('Error updating transfer status:', error);
-        res.status(500).json({ error: 'Internal server error' });
+        res.status(400).json({ error: error.message || 'Lỗi cập nhật trạng thái' });
     }
 });
 
@@ -156,12 +151,12 @@ router.delete('/:id', authenticateToken, async (req, res) => {
     try {
         const result = await deleteTransfer(req.params.id);
         if (result.changes === 0) {
-            return res.status(404).json({ error: 'Transfer not found' });
+            return res.status(404).json({ error: 'Không tìm thấy phiếu điều chuyển' });
         }
-        res.json({ message: 'Transfer deleted successfully' });
+        res.json({ message: 'Xóa phiếu điều chuyển thành công' });
     } catch (error) {
         console.error('Error deleting transfer:', error);
-        res.status(500).json({ error: 'Internal server error' });
+        res.status(400).json({ error: error.message || 'Lỗi xóa phiếu điều chuyển' });
     }
 });
 

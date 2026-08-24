@@ -17,31 +17,55 @@ const createTransfer = async (transferData) => {
     try {
         const { from_warehouse_id, to_warehouse_id, items, user_id, notes } = transferData;
 
+        if (!items || !Array.isArray(items) || items.length === 0) {
+            throw new Error('Danh sách sản phẩm điều chuyển không được để trống');
+        }
+
         for (const item of items) {
-            if (!item.quantity || item.quantity <= 0) {
-                throw new Error('Quantity must be greater than 0');
+            if (!item.product_id) {
+                throw new Error('Vui lòng chọn sản phẩm hợp lệ');
+            }
+            if (!item.quantity || parseInt(item.quantity) <= 0) {
+                throw new Error('Số lượng phải lớn hơn 0');
             }
         }
 
         const fromWarehouse = await warehouseModel.getWarehouseById(from_warehouse_id);
         if (!fromWarehouse) {
-            throw new Error('From warehouse does not exist');
+            throw new Error('Kho xuất không tồn tại');
         }
 
         const toWarehouse = await warehouseModel.getWarehouseById(to_warehouse_id);
         if (!toWarehouse) {
-            throw new Error('To warehouse does not exist');
+            throw new Error('Kho nhập không tồn tại');
+        }
+
+        // Kiểm tra tồn kho tại kho xuất
+        for (const item of items) {
+            const stockRow = await new Promise((resolve, reject) => {
+                db.get('SELECT quantity FROM inventory WHERE product_id = ? AND warehouse_id = ?',
+                    [item.product_id, from_warehouse_id], (err, row) => {
+                        if (err) reject(err);
+                        else resolve(row);
+                    });
+            });
+            const currentStock = stockRow ? stockRow.quantity : 0;
+            if (currentStock < parseInt(item.quantity)) {
+                throw new Error(`Sản phẩm ${item.product_id} không đủ tồn kho tại kho xuất (Tồn: ${currentStock}, Yêu cầu: ${item.quantity})`);
+            }
         }
 
         const code = `DC${Date.now()}`;
+        const primaryProductId = items[0]?.product_id || null;
+        const totalQuantity = items.reduce((sum, item) => sum + (parseInt(item.quantity) || 0), 0);
 
         return await new Promise((resolve, reject) => {
             db.serialize(() => {
                 db.run('BEGIN TRANSACTION');
 
-                db.run(`INSERT INTO transfers (code, from_warehouse_id, to_warehouse_id, status, user_id, notes)
-                        VALUES (?, ?, ?, 'pending', ?, ?)`,
-                    [code, from_warehouse_id, to_warehouse_id, user_id, notes],
+                db.run(`INSERT INTO transfers (code, from_warehouse_id, to_warehouse_id, product_id, quantity, status, user_id, notes)
+                        VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)`,
+                    [code, from_warehouse_id, to_warehouse_id, primaryProductId, totalQuantity, user_id, notes || null],
                     function (err) {
                         if (err) {
                             db.run('ROLLBACK');
@@ -51,23 +75,30 @@ const createTransfer = async (transferData) => {
                         const transferId = this.lastID;
                         const itemStmt = db.prepare(`INSERT INTO transfer_items (transfer_id, product_id, quantity) VALUES (?, ?, ?)`);
 
-                        items.forEach(item => {
-                            itemStmt.run(transferId, item.product_id, item.quantity, (err) => {
-                                if (err) {
+                        let hasError = false;
+                        for (const item of items) {
+                            itemStmt.run(transferId, item.product_id, parseInt(item.quantity), (stmtErr) => {
+                                if (stmtErr && !hasError) {
+                                    hasError = true;
                                     db.run('ROLLBACK');
-                                    return reject(err);
+                                    return reject(stmtErr);
                                 }
                             });
-                        });
+                        }
 
-                        itemStmt.finalize((err) => {
-                            if (err) {
+                        itemStmt.finalize((finErr) => {
+                            if (hasError) return;
+                            if (finErr) {
                                 db.run('ROLLBACK');
-                                return reject(err);
+                                return reject(finErr);
                             }
-                            db.run('COMMIT', (err) => {
-                                if (err) reject(err);
-                                else resolve({ id: transferId, code });
+                            db.run('COMMIT', (commitErr) => {
+                                if (commitErr) {
+                                    db.run('ROLLBACK');
+                                    reject(commitErr);
+                                } else {
+                                    resolve({ id: transferId, code });
+                                }
                             });
                         });
                     }
@@ -154,7 +185,19 @@ const getTransferById = async (id) => {
 const updateTransferStatus = async (id, status) => {
     try {
         const transfer = await getTransferById(id);
-        if (!transfer) throw new Error('Transfer not found');
+        if (!transfer) throw new Error('Phiếu điều chuyển không tồn tại');
+
+        if (transfer.status === status) {
+            return { changes: 0, message: 'Trạng thái không thay đổi' };
+        }
+
+        if (transfer.status === 'completed') {
+            throw new Error('Phiếu điều chuyển đã hoàn thành, không thể thay đổi trạng thái');
+        }
+
+        if (transfer.status === 'cancelled') {
+            throw new Error('Phiếu điều chuyển đã bị hủy, không thể thay đổi trạng thái');
+        }
 
         if (status === 'completed') {
             const toWarehouse = await new Promise((resolve, reject) => {
@@ -164,16 +207,39 @@ const updateTransferStatus = async (id, status) => {
                 });
             });
 
-            if (!toWarehouse) throw new Error('Destination warehouse not found');
+            if (!toWarehouse) throw new Error('Kho nhập không tồn tại');
 
             let totalTransferQuantity = 0;
             for (const item of transfer.items) {
                 totalTransferQuantity += item.quantity;
             }
 
-            if (toWarehouse.current_usage + totalTransferQuantity > toWarehouse.capacity) {
-                throw new Error(`Cannot complete transfer. Destination warehouse capacity exceeded. Current usage: ${toWarehouse.current_usage}, Capacity: ${toWarehouse.capacity}, Trying to add: ${totalTransferQuantity}`);
+            if ((toWarehouse.current_usage || 0) + totalTransferQuantity > toWarehouse.capacity) {
+                throw new Error(`Không thể hoàn tất điều chuyển: Vượt quá sức chứa của kho nhận (Hiện tại: ${toWarehouse.current_usage || 0}, Sức chứa: ${toWarehouse.capacity}, Cần thêm: ${totalTransferQuantity})`);
             }
+
+            // Kiểm tra số lượng tồn kho trước khi thực hiện xuất
+            for (const item of transfer.items) {
+                const stockRow = await new Promise((resolve, reject) => {
+                    db.get('SELECT quantity FROM inventory WHERE product_id = ? AND warehouse_id = ?',
+                        [item.product_id, transfer.from_warehouse_id], (err, row) => {
+                            if (err) reject(err);
+                            else resolve(row);
+                        });
+                });
+                const currentStock = stockRow ? stockRow.quantity : 0;
+                if (currentStock < item.quantity) {
+                    throw new Error(`Kho xuất không đủ số lượng cho sản phẩm ${item.product_name || item.product_id} (Tồn: ${currentStock}, Cần chuyển: ${item.quantity})`);
+                }
+            }
+
+            for (const item of transfer.items) {
+                await updateInventoryForTransfer(item.product_id, transfer.from_warehouse_id, -item.quantity);
+                await updateInventoryForTransfer(item.product_id, transfer.to_warehouse_id, item.quantity);
+            }
+
+            await warehouseModel.updateCurrentUsage(transfer.from_warehouse_id);
+            await warehouseModel.updateCurrentUsage(transfer.to_warehouse_id);
         }
 
         const result = await new Promise((resolve, reject) => {
@@ -186,16 +252,6 @@ const updateTransferStatus = async (id, status) => {
                     }
                 });
         });
-
-        if (status === 'completed') {
-            for (const item of transfer.items) {
-                await updateInventoryForTransfer(item.product_id, transfer.from_warehouse_id, -item.quantity);
-                await updateInventoryForTransfer(item.product_id, transfer.to_warehouse_id, item.quantity);
-            }
-
-            await warehouseModel.updateCurrentUsage(transfer.from_warehouse_id);
-            await warehouseModel.updateCurrentUsage(transfer.to_warehouse_id);
-        }
 
         return result;
     } catch (err) {
@@ -216,7 +272,7 @@ const updateInventoryForTransfer = async (productId, warehouseCustomId, quantity
         if (inventoryRecord) {
             const newQuantity = inventoryRecord.quantity + quantityChange;
             if (newQuantity < 0) {
-                throw new Error('Insufficient inventory');
+                throw new Error('Số lượng tồn kho không đủ');
             }
 
             await new Promise((resolve, reject) => {
@@ -228,7 +284,7 @@ const updateInventoryForTransfer = async (productId, warehouseCustomId, quantity
             });
         } else {
             if (quantityChange < 0) {
-                throw new Error('Insufficient inventory');
+                throw new Error('Số lượng tồn kho không đủ');
             }
 
             await new Promise((resolve, reject) => {
@@ -255,6 +311,13 @@ const updateInventoryForTransfer = async (productId, warehouseCustomId, quantity
 
 const deleteTransfer = async (id) => {
     try {
+        await new Promise((resolve, reject) => {
+            db.run('DELETE FROM transfer_items WHERE transfer_id = ?', [id], (err) => {
+                if (err) reject(err);
+                else resolve();
+            });
+        });
+
         const result = await new Promise((resolve, reject) => {
             db.run('DELETE FROM transfers WHERE id = ?', [id], function (err) {
                 if (err) {
