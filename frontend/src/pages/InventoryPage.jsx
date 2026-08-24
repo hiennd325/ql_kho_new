@@ -31,7 +31,8 @@ const InventoryPage = () => {
   const location = useLocation();
 
   const queryParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
-  const initialTab = queryParams.get('type') === 'xuat' ? 'export' : 'import';
+  const initialType = queryParams.get('type');
+  const initialTab = initialType === 'xuat' ? 'export' : (initialType === 'alerts' || queryParams.get('tab') === 'alerts' ? 'alerts' : 'import');
   const initialSearch = queryParams.get('search') || '';
 
   const [transactions, setTransactions] = useState([]);
@@ -51,11 +52,23 @@ const InventoryPage = () => {
   const [warehouseFilter, setWarehouseFilter] = useState('');
   const limit = 10;
 
+  const handleTabChange = (tab) => {
+    if (activeTab === tab) return;
+    setActiveTab(tab);
+    setCurrentPage(1);
+    setLoading(true);
+  };
+
   useEffect(() => {
     const type = queryParams.get('type');
+    const tab = queryParams.get('tab');
     const search = queryParams.get('search');
-    if (type) {
-      setActiveTab(type === 'xuat' ? 'export' : 'import');
+    if (tab === 'alerts' || type === 'alerts') {
+      setActiveTab('alerts');
+    } else if (type === 'xuat') {
+      setActiveTab('export');
+    } else if (type === 'nhap') {
+      setActiveTab('import');
     }
     if (search !== null && search !== undefined) {
       setSearchTerm(search);
@@ -127,35 +140,53 @@ const InventoryPage = () => {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const params = {
-        page: currentPage,
-        limit,
-        search: debouncedSearchTerm,
-        warehouseId: warehouseFilter,
-        type: activeTab === 'import' ? 'nhap' : (activeTab === 'export' ? 'xuat' : '')
-      };
+      if (activeTab === 'alerts') {
+        const [alertsRes, statsRes, whRes, prodRes, suppRes] = await Promise.all([
+          api.get('/reports/alerts', { params: { warehouse: warehouseFilter } }),
+          api.get('/reports/quick-stats'),
+          api.get('/warehouses'),
+          api.get('/products'),
+          api.get('/suppliers')
+        ]);
 
-      const [transRes, statsRes, alertsRes, whRes, prodRes, suppRes] = await Promise.all([
-        activeTab === 'alerts' ? Promise.resolve({ data: { transactions: [] } }) : api.get('/inventory/transactions', { params }),
-        api.get('/reports/quick-stats'),
-        api.get('/reports/alerts', { params: { warehouse: warehouseFilter } }),
-        api.get('/warehouses'),
-        api.get('/products'),
-        api.get('/suppliers')
-      ]);
+        setAlerts(alertsRes.data || []);
+        setTransactions([]);
+        setStats(statsRes.data || {});
+        setWarehouses(whRes.data || []);
+        setProducts(prodRes.data.products || []);
+        setSuppliers(suppRes.data || []);
+      } else {
+        const params = {
+          page: currentPage,
+          limit,
+          search: debouncedSearchTerm,
+          warehouseId: warehouseFilter,
+          type: activeTab === 'import' ? 'nhap' : 'xuat'
+        };
 
-      if (activeTab !== 'alerts') {
-        setTransactions(transRes.data.transactions);
-        setTotalPages(transRes.data.totalPages);
-        setTotalCount(transRes.data.totalCount);
+        const [transRes, statsRes, alertsRes, whRes, prodRes, suppRes] = await Promise.all([
+          api.get('/inventory/transactions', { params }),
+          api.get('/reports/quick-stats'),
+          api.get('/reports/alerts', { params: { warehouse: warehouseFilter } }),
+          api.get('/warehouses'),
+          api.get('/products'),
+          api.get('/suppliers')
+        ]);
+
+        setTransactions(transRes.data.transactions || []);
+        setTotalPages(transRes.data.totalPages || 1);
+        setTotalCount(transRes.data.totalCount || 0);
+        setStats(statsRes.data || {});
+        setAlerts(alertsRes.data || []);
+        setWarehouses(whRes.data || []);
+        setProducts(prodRes.data.products || []);
+        setSuppliers(suppRes.data || []);
       }
-      setStats(statsRes.data);
-      setAlerts(alertsRes.data);
-      setWarehouses(whRes.data);
-      setProducts(prodRes.data.products || []);
-      setSuppliers(suppRes.data);
     } catch (error) {
       console.error('Error fetching inventory data:', error);
+      if (activeTab !== 'alerts') {
+        setTransactions([]);
+      }
     } finally {
       setLoading(false);
     }
@@ -264,9 +295,10 @@ const InventoryPage = () => {
   };
 
   const groupedTransactions = useMemo(() => {
-    return transactions.reduce((acc, t) => {
-      if (!acc[t.reference_id]) acc[t.reference_id] = [];
-      acc[t.reference_id].push(t);
+    return (transactions || []).reduce((acc, t, index) => {
+      const key = t.reference_id || `TXN-${t.id || index}`;
+      if (!acc[key]) acc[key] = [];
+      acc[key].push(t);
       return acc;
     }, {});
   }, [transactions]);
@@ -275,7 +307,7 @@ const InventoryPage = () => {
     setImportForm({
       supplier_id: '',
       warehouse_id: '',
-      items: [{ product_id: product.custom_id, quantity: 10 }]
+      items: [{ product_id: product.custom_id || product.id, quantity: 10 }]
     });
     setIsImportModalOpen(true);
   };
@@ -317,19 +349,19 @@ const InventoryPage = () => {
       <div className="relative z-20 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl shadow-2xl border dark:border-white/10 border-white/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-lg w-full lg:w-fit overflow-x-auto scrollbar-hide">
           <button
-            onClick={() => { setActiveTab('import'); setCurrentPage(1); }}
+            onClick={() => handleTabChange('import')}
             className={`flex-1 lg:flex-none px-4 sm:px-6 py-2 rounded-md text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${activeTab === 'import' ? 'bg-white dark:bg-slate-700 text-[#000000] dark:text-[#ffffff] shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
           >
             Phiếu nhập
           </button>
           <button
-            onClick={() => { setActiveTab('export'); setCurrentPage(1); }}
+            onClick={() => handleTabChange('export')}
             className={`flex-1 lg:flex-none px-4 sm:px-6 py-2 rounded-md text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${activeTab === 'export' ? 'bg-white dark:bg-slate-700 text-[#000000] dark:text-[#ffffff] shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
           >
             Phiếu xuất
           </button>
           <button
-            onClick={() => { setActiveTab('alerts'); setCurrentPage(1); }}
+            onClick={() => handleTabChange('alerts')}
             className={`flex-1 lg:flex-none px-4 sm:px-6 py-2 rounded-md text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 whitespace-nowrap ${activeTab === 'alerts' ? 'bg-rose-600 text-white shadow-md shadow-rose-200 dark:shadow-rose-900/20' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
           >
             Cảnh báo {alerts.length > 0 && <span className={`${activeTab === 'alerts' ? 'bg-white text-rose-600' : 'bg-rose-500 text-white'} text-[10px] px-1.5 py-0.5 rounded-full`}>{alerts.length}</span>}
@@ -429,16 +461,16 @@ const InventoryPage = () => {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {loading ? (
-                <tr><td colSpan="7" className="px-4 py-20 text-center"><div className="flex flex-col items-center gap-3"><div className="w-10 h-10 border-4 border-[#000000] border-t-transparent rounded-full animate-spin"></div><p className="text-slate-400 dark:text-slate-500 font-bold italic">Đang tải dữ liệu...</p></div></td></tr>
+                <tr><td colSpan={activeTab === 'alerts' ? 6 : 7} className="px-4 py-20 text-center"><div className="flex flex-col items-center gap-3"><div className="w-10 h-10 border-4 border-[#000000] border-t-transparent rounded-full animate-spin"></div><p className="text-slate-400 dark:text-slate-500 font-bold italic">Đang tải dữ liệu...</p></div></td></tr>
               ) : activeTab === 'alerts' ? (
                 alerts.length === 0 ? (
                   <tr><td colSpan="6" className="px-4 py-20 text-center text-slate-400 dark:text-slate-500 font-medium italic">Không có cảnh báo tồn kho nào</td></tr>
                 ) : (
-                  alerts.map(alert => (
-                    <tr key={alert.id} className="hover:bg-rose-50/30 dark:hover:bg-rose-900/10 transition-colors group">
+                  alerts.map((alert, alertIdx) => (
+                    <tr key={alert.id || alertIdx} className="hover:bg-rose-50/30 dark:hover:bg-rose-900/10 transition-colors group">
                       <td className="px-4 sm:px-8 py-5">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
-                          <span className="text-[10px] sm:text-xs font-black text-slate-400">SP{alert.id}</span>
+                          <span className="text-[10px] sm:text-xs font-black text-slate-400">{alert.id ? (String(alert.id).startsWith('SP') ? alert.id : `SP-${alert.id}`) : ''}</span>
                           <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-bold group-hover:text-[#000000] dark:group-hover:text-[#ffffff] transition-colors">{alert.name}</span>
                           <div className="md:hidden flex items-center gap-2 mt-1">
                              <span className="text-[10px] font-bold text-rose-500">Tồn: {alert.quantity}</span>
@@ -450,7 +482,9 @@ const InventoryPage = () => {
                       <td className="hidden lg:table-cell px-8 py-5 text-sm text-right text-slate-400 dark:text-slate-500 font-bold">{alert.min_quantity || 10}</td>
                       <td className="hidden sm:table-cell px-4 sm:px-8 py-5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">{alert.warehouse_name}</td>
                       <td className="px-4 sm:px-8 py-5 text-center">
-                        <span className="px-2 sm:px-3 py-1 bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 rounded-lg text-[9px] sm:text-[10px] font-black uppercase tracking-wider shadow-sm border border-rose-200 dark:border-rose-800">Sắp hết</span>
+                        <span className={`px-2 sm:px-3 py-1 rounded-lg text-[9px] sm:text-[10px] font-black uppercase tracking-wider shadow-sm border ${alert.quantity <= 0 ? 'bg-rose-200 dark:bg-rose-900/60 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-700' : 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800'}`}>
+                          {alert.quantity <= 0 ? 'Hết hàng' : 'Sắp hết'}
+                        </span>
                       </td>
                       <td className="px-4 sm:px-8 py-5 text-center">
                         <button
